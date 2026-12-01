@@ -1,586 +1,2172 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaringan Komputer & Internet</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #0f172a; /* slate-900 */
-            color: #e2e8f0; /* slate-200 */
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Pendataan Belanja - Koperasi KDMP Tamanjaya Gununghalu</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- SheetJS (Baca & Export Excel .xlsx / .csv) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  
+  <!-- HTML5-QRCode Scanner -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  
+  <!-- QRCode.js Generator (Untuk Cetak Kartu Anggota) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            kdmp: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
         }
-        .glass-card {
-            background: rgba(30, 41, 59, 0.7); /* slate-800 with opacity */
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .custom-radio:checked + div {
-            background-color: #3b82f6;
-            border-color: #3b82f6;
-            color: white;
-        }
-    </style>
+      }
+    }
+  </script>
+
+  <style>
+    /* Kustomisasi scrollbar halus */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Styling khusus saat mode Cetak Kartu (Print) */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px;
+        background: white;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col bg-gradient-to-br from-slate-900 to-indigo-950">
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <!-- Header / Hero Section -->
-    <header class="py-16 text-center px-4">
-        <div class="inline-block p-4 rounded-full bg-blue-500/20 text-blue-400 mb-4">
-            <i class="fas fa-network-wired text-4xl"></i>
+  <!-- Toast Notification Container (Pengganti alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navbar -->
+  <header class="bg-gradient-to-r from-kdmp-900 via-kdmp-800 to-kdmp-700 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/15 p-2.5 rounded-xl backdrop-blur-sm border border-white/20">
+          <i data-lucide="store" class="w-6 h-6 text-emerald-200"></i>
         </div>
-        <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Jaringan Komputer & Internet</h1>
-        <p class="text-slate-400 max-w-2xl mx-auto text-lg">
-            Modul Pembelajaran Interaktif Bab 5 - Informatika Kelas X
-        </p>
-    </header>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">KOPERASI KDMP TAMANJAYA</h1>
+          <p class="text-xs text-emerald-200 font-medium">Kec. Gununghalu • Sistem Pendataan Belanja Cepat</p>
+        </div>
+      </div>
 
-    <!-- Content Section -->
-    <main class="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl pb-16">
-        
-        <!-- Adab Sebelum Belajar -->
-        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8 shadow-xl border-t-4 border-t-emerald-500">
-            <div class="text-center">
-                <h2 class="text-2xl font-semibold text-emerald-400 mb-4 flex items-center justify-center gap-3">
-                    <i class="fas fa-hands-praying"></i> Adab Sebelum Belajar
+      <!-- Status Sinkronisasi & Tombol Pengaturan -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="sync-badge" class="flex items-center gap-1.5 text-xs bg-white/10 px-3 py-1.5 rounded-full border border-white/15">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-text" class="font-medium">Mode Lokal (Offline Ready)</span>
+        </div>
+        <button onclick="openModal('modal-settings')" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center gap-1.5 text-xs font-semibold" title="Pengaturan Google Sheets">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Google Sheets</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-kdmp-950/30 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto gap-1 py-1.5">
+        <button onclick="switchTab('kasir')" id="tab-btn-kasir" class="tab-btn active flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition bg-white text-kdmp-900 shadow-sm">
+          <i data-lucide="zap" class="w-4 h-4 text-kdmp-600"></i>
+          <span>1. Kasir / Input Cepat</span>
+        </button>
+        <button onclick="switchTab('database')" id="tab-btn-database" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>2. Database & Import Excel</span>
+          <span id="badge-total-anggota" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-emerald-500/30 text-white">0</span>
+        </button>
+        <button onclick="switchTab('kartu')" id="tab-btn-kartu" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+          <i data-lucide="qr-code" class="w-4 h-4"></i>
+          <span>3. Cetak Kartu QR Anggota</span>
+        </button>
+        <button onclick="switchTab('riwayat')" id="tab-btn-riwayat" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          <span>4. Riwayat Kunjungan</span>
+          <span id="badge-total-kunjungan" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-emerald-500/30 text-white">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 no-print">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: KASIR / INPUT CEPAT (SOLUSI 1 AUTOCOMPLETE + SOLUSI 2 SCAN QR) -->
+    <!-- ===================================================================== -->
+    <section id="tab-kasir" class="tab-content space-y-6">
+      
+      <!-- Ringkasan Statistik Hari Ini -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+          <div class="p-3 rounded-xl bg-emerald-50 text-emerald-600">
+            <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500">Belanja Hari Ini</p>
+            <p id="stat-today-count" class="text-2xl font-extrabold text-slate-800">0</p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+          <div class="p-3 rounded-xl bg-blue-50 text-blue-600">
+            <i data-lucide="database" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500">Data Terdaftar</p>
+            <p id="stat-db-count" class="text-2xl font-extrabold text-slate-800">0</p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+          <div class="p-3 rounded-xl bg-purple-50 text-purple-600">
+            <i data-lucide="qr-code" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500">Via Scan QR</p>
+            <p id="stat-qr-count" class="text-2xl font-extrabold text-slate-800">0</p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+          <div class="p-3 rounded-xl bg-amber-50 text-amber-600">
+            <i data-lucide="cloud-upload" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500">Belum Sync Cloud</p>
+            <p id="stat-pending-sync" class="text-2xl font-extrabold text-slate-800">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid Utama Kasir -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Kolom Kiri: Pencarian Cepat & Scan QR (7 Kolom) -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+              <div>
+                <h2 class="font-bold text-slate-800 text-base">Cari Cepat Pembeli / Scan QR</h2>
+                <p class="text-xs text-slate-500">Ketik 3 huruf nama / 4 digit NIK, atau pindai Kartu QR</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="cursor-pointer px-3.5 py-2.5 rounded-xl border border-kdmp-600 text-kdmp-700 hover:bg-kdmp-50 active:scale-95 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5" title="Pindai QR dari foto kartu di galeri">
+                  <i data-lucide="image" class="w-4 h-4"></i>
+                  <span>Scan Foto QR</span>
+                  <input type="file" id="qr-file-input" accept="image/*" onchange="handleQrFileUpload(event)" class="hidden" />
+                </label>
+
+                <button onclick="toggleQrScanner()" id="btn-toggle-scanner" class="px-4 py-2.5 rounded-xl bg-kdmp-600 hover:bg-kdmp-700 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
+                  <i data-lucide="camera" class="w-4 h-4"></i>
+                  <span id="scanner-btn-label">Buka Kamera Scan QR</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Area Kamera QR Scanner (Tersembunyi secara default sampai diklik) -->
+            <div id="qr-scanner-wrapper" class="hidden p-4 bg-slate-900 text-white border-b border-slate-200">
+              <div class="max-w-sm mx-auto space-y-3">
+                <div id="qr-reader" class="rounded-xl overflow-hidden border-2 border-emerald-400 bg-black min-h-[220px]"></div>
+                
+                <!-- Pesan Bantuan Jika Izin Kamera Ditolak di Android -->
+                <div id="camera-permission-help" class="hidden p-3 rounded-xl bg-rose-950/90 border border-rose-500/60 text-xs text-rose-100 space-y-1.5">
+                  <p class="font-bold text-rose-200 flex items-center gap-1.5">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span>Kamera Tidak Dapat Dibuka</span>
+                  </p>
+                  <p id="camera-error-detail" class="text-rose-200/90"></p>
+                  <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-rose-100/90">
+                    <li>Pastikan membuka aplikasi lewat link <strong>https://...</strong> (bukan dari File Manager HP).</li>
+                    <li>Ketuk ikon <strong>Gembok / Pengaturan</strong> di samping alamat website Chrome → <strong>Izin → Kamera → Izinkan</strong>.</li>
+                    <li>Atau gunakan tombol <strong>"Scan dari Galeri / Kamera Foto"</strong> di bawah ini:</li>
+                  </ul>
+                  <div class="pt-1">
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+                      <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                      <span>Ambil Foto Kartu QR / Pilih Galeri</span>
+                      <input type="file" accept="image/*" capture="environment" onchange="handleQrFileUpload(event)" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                  <span id="camera-active-label">Arahkan kamera ke QR Kartu Anggota</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-toggle-torch" onclick="toggleCameraTorch()" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold">Senter</button>
+                    <button type="button" id="btn-switch-camera" onclick="switchNextCamera()" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold">Ganti Kamera</button>
+                    <button type="button" onclick="stopQrScanner()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold">Tutup</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kotak Pencarian Autocomplete Instan -->
+            <div class="p-4 sm:p-5 relative">
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <i data-lucide="search" class="w-5 h-5 text-slate-400"></i>
+                </div>
+                <input 
+                  type="text" 
+                  id="quick-search-input" 
+                  autocomplete="off"
+                  placeholder="Ketik Nama, NIK, atau Kampung/Alamat pembeli..." 
+                  class="w-full pl-11 pr-12 py-3.5 text-base bg-slate-50 border-2 border-slate-200 focus:border-kdmp-500 focus:bg-white rounded-xl outline-none transition font-medium"
+                />
+                <button onclick="clearQuickSearch()" id="btn-clear-search" class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                  <i data-lucide="x-circle" class="w-5 h-5"></i>
+                </button>
+              </div>
+
+              <!-- Dropdown Hasil Pencarian Instan -->
+              <div id="autocomplete-results" class="mt-2 divide-y divide-slate-100 border border-slate-200 rounded-xl bg-white shadow-lg max-h-80 overflow-y-auto hidden">
+                <!-- Diisi otomatis via JavaScript -->
+              </div>
+
+              <!-- Petunjuk Cepat jika Database Masih Kosong -->
+              <div id="empty-db-hint" class="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-2.5">
+                  <i data-lucide="info" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                  <div>
+                    <p class="font-bold">Database anggota masih kosong (0 data).</p>
+                    <p class="mt-0.5 text-amber-800">Anda bisa langsung mengimpor file Excel data warga/anggota lama agar pencarian nama muncul otomatis.</p>
+                  </div>
+                </div>
+                <button onclick="switchTab('database')" class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold whitespace-nowrap self-start sm:self-center">
+                  Import Excel Sekarang
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Riwayat 5 Pengunjung Terakhir (Live Feed di Kasir) -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-kdmp-600"></i>
+                <span>5 Kunjungan Terakhir Dicatat</span>
+              </h3>
+              <button onclick="switchTab('riwayat')" class="text-xs font-semibold text-kdmp-600 hover:underline">Lihat Semua →</button>
+            </div>
+            <div id="recent-visits-list" class="space-y-2">
+              <p class="text-xs text-slate-400 text-center py-6">Belum ada kunjungan dicatat hari ini.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Kolom Kanan: Form Konfirmasi & Input Warga Baru (5 Kolom) -->
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden sticky top-28">
+            <div class="p-4 sm:p-5 bg-kdmp-800 text-white flex items-center justify-between">
+              <div>
+                <h2 class="font-bold text-base flex items-center gap-2">
+                  <i data-lucide="user-check" class="w-5 h-5 text-emerald-300"></i>
+                  <span>Data Pembeli / Pengunjung</span>
                 </h2>
-                <p class="text-slate-300 mb-6">Sebelum memulai materi, mari kita berdoa sejenak memohon ilmu yang bermanfaat dan pemahaman yang baik.</p>
-                <div class="bg-emerald-900/30 border border-emerald-700/50 p-6 rounded-xl inline-block max-w-2xl w-full">
-                    <p class="text-3xl md:text-4xl text-white mb-4 leading-loose font-serif" dir="rtl">
-                        رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا
-                    </p>
-                    <p class="text-emerald-300 italic mb-2">"Robbi zidnii 'ilman warzuqnii fahman"</p>
-                    <p class="text-slate-300 text-sm">Artinya: "Ya Tuhanku, tambahkanlah kepadaku ilmu dan berilah aku pemahaman."</p>
-                </div>
+                <p id="form-mode-subtitle" class="text-xs text-emerald-200 mt-0.5">Pilih dari pencarian/QR atau isi baru</p>
+              </div>
+              <button type="button" onclick="resetKasirForm()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition">
+                Reset Form
+              </button>
             </div>
-        </section>
 
-        <!-- Materi 1 -->
-        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8 shadow-xl">
-            <h2 class="text-2xl font-semibold text-blue-400 border-b border-slate-700 pb-3 mb-6 flex items-center gap-3">
-                <i class="fas fa-globe"></i> 1. Jaringan Lokal vs Internet
-            </h2>
-            <div class="grid md:grid-cols-2 gap-6 mb-6">
-                <div class="bg-slate-800/50 p-5 rounded-xl border border-slate-700">
-                    <h3 class="text-xl font-medium text-white mb-2 text-indigo-300">Jaringan Lokal (LAN)</h3>
-                    <p class="text-sm text-slate-300 mb-3">
-                        Jaringan yang mencakup wilayah kecil dan terbatas. Biasanya dikelola pribadi untuk berbagi data dan perangkat secara lokal.
-                    </p>
-                    <p class="text-sm text-slate-400"><i class="fas fa-info-circle text-blue-400 mr-1"></i> <strong>Contoh:</strong> Jaringan Lab TIK sekolah, jaringan Wi-Fi di rumah.</p>
-                </div>
-                <div class="bg-slate-800/50 p-5 rounded-xl border border-slate-700">
-                    <h3 class="text-xl font-medium text-white mb-2 text-indigo-300">Internet</h3>
-                    <p class="text-sm text-slate-300 mb-3">
-                        Jaringan komputer global yang menghubungkan miliaran perangkat di seluruh dunia, gabungan dari banyak jaringan lokal.
-                    </p>
-                    <p class="text-sm text-slate-400"><i class="fas fa-info-circle text-blue-400 mr-1"></i> <strong>Contoh:</strong> Mengakses Wikipedia, bermain game online lintas negara.</p>
-                </div>
-            </div>
-            <h3 class="text-lg font-medium text-white mb-3">Jenis Konektivitas</h3>
-            <ul class="list-disc pl-5 text-slate-300 space-y-2">
-                <li><strong>Jaringan Kabel (Wired):</strong> Menggunakan kabel fisik (Fiber Optik, kabel UTP/LAN). Cenderung lebih stabil dan cepat.</li>
-                <li><strong>Jaringan Nirkabel (Wireless):</strong> Menggunakan gelombang radio (Wi-Fi, 4G, 5G, Satelit). Lebih praktis dan mendukung mobilitas.</li>
-            </ul>
-            
-            <!-- Nilai Islami 1 -->
-            <div class="mt-6 bg-emerald-900/30 border border-emerald-700/50 p-4 rounded-xl flex gap-4 items-start">
-                <div class="bg-emerald-800/50 p-2 rounded-lg text-emerald-400">
-                    <i class="fas fa-kaaba text-xl"></i>
-                </div>
+            <form id="kasir-form" onsubmit="handleSaveVisit(event)" class="p-4 sm:p-5 space-y-4">
+              <input type="hidden" id="input-metode" value="Input Manual Baru" />
+
+              <!-- NIK & No. KK -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <h4 class="text-emerald-300 font-medium mb-1">Hikmah Islami: Menjalin Ukhuwah</h4>
-                    <p class="text-sm text-slate-300 leading-relaxed">
-                        Dalam perspektif Islam, luasnya jaringan internet dapat dimaknai sebagai sarana mempermudah <strong>Silaturahmi</strong> dan memperluas <strong>Ukhuwah Islamiyah</strong> (persaudaraan) melintasi batas benua. Sebagaimana miliaran perangkat yang saling terhubung dalam satu jaringan internet global, umat manusia juga saling terhubung sebagai hamba Allah SWT.
-                    </p>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="input-nik" class="block text-xs font-bold uppercase tracking-wider text-slate-600">NIK (16 Digit) <span class="text-rose-500">*</span></label>
+                    <span id="nik-counter" class="text-[11px] font-mono text-slate-400">0/16</span>
+                  </div>
+                  <input 
+                    type="text" 
+                    id="input-nik" 
+                    inputmode="numeric"
+                    maxlength="16"
+                    required
+                    oninput="handleNikInput(this)"
+                    placeholder="321712xxxxxxxxxx" 
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-kdmp-500 focus:ring-2 focus:ring-kdmp-500/20 outline-none font-mono text-xs sm:text-sm"
+                  />
                 </div>
-            </div>
-        </section>
 
-        <!-- Materi 2 -->
-        <section class="glass-card rounded-2xl p-6 md:p-8 mb-8 shadow-xl">
-            <h2 class="text-2xl font-semibold text-blue-400 border-b border-slate-700 pb-3 mb-6 flex items-center gap-3">
-                <i class="fas fa-mobile-alt"></i> 2. Komunikasi Data Melalui Ponsel
-            </h2>
-            <p class="text-slate-300 mb-4">
-                Ponsel tidak terhubung dengan kabel, melainkan menggunakan gelombang radio yang ditangkap oleh menara seluler atau BTS (Base Transceiver Station). BTS meneruskan data ke pusat jaringan dan ke internet global.
-            </p>
-            <div class="bg-slate-800/80 p-4 rounded-lg mb-4 border border-slate-700 flex flex-wrap gap-4 justify-between items-center">
-                <div class="text-center flex-1 min-w-[100px]">
-                    <div class="text-2xl font-bold text-indigo-400 mb-1">3G</div>
-                    <div class="text-xs text-slate-400">Teks & Gambar ringan</div>
-                </div>
-                <div class="hidden sm:block text-slate-500"><i class="fas fa-chevron-right"></i></div>
-                <div class="text-center flex-1 min-w-[100px]">
-                    <div class="text-2xl font-bold text-blue-400 mb-1">4G / LTE</div>
-                    <div class="text-xs text-slate-400">Streaming HD & Video Call</div>
-                </div>
-                <div class="hidden sm:block text-slate-500"><i class="fas fa-chevron-right"></i></div>
-                <div class="text-center flex-1 min-w-[100px]">
-                    <div class="text-2xl font-bold text-purple-400 mb-1">5G</div>
-                    <div class="text-xs text-slate-400">Kecepatan super, latensi rendah</div>
-                </div>
-            </div>
-            <p class="text-slate-300 text-sm">
-                <strong>Handoff:</strong> Proses dimana HP otomatis mencari sinyal menara BTS baru saat kamu bepergian agar koneksi tidak terputus. <br>
-                <strong>Tethering:</strong> Fitur untuk membagikan koneksi internet HP ke perangkat lain (misal: laptop).
-            </p>
-
-            <!-- Nilai Islami 2 -->
-            <div class="mt-6 bg-emerald-900/30 border border-emerald-700/50 p-4 rounded-xl flex gap-4 items-start">
-                <div class="bg-emerald-800/50 p-2 rounded-lg text-emerald-400">
-                    <i class="fas fa-book-open text-xl"></i>
-                </div>
                 <div>
-                    <h4 class="text-emerald-300 font-medium mb-1">Hikmah Islami: Syukur & Sarana Kebaikan</h4>
-                    <p class="text-sm text-slate-300 leading-relaxed">
-                        Kemajuan teknologi komunikasi adalah bukti karunia dan ilmu Allah SWT yang dititipkan kepada manusia. Sebagai bentuk rasa syukur, gunakanlah perangkat dan koneksi cepat (seperti 4G/5G) untuk hal-hal yang bermanfaat, seperti mencari ilmu, berbagi nasihat kebaikan (<em>Dakwah</em>), serta menjauhi konten-konten yang sia-sia dan membawa <em>mudarat</em> (keburukan).
-                    </p>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="input-kk" class="block text-xs font-bold uppercase tracking-wider text-slate-600">No. KK <span id="kk-required-badge" class="text-amber-600 text-[10px]">(Wajib u/ LPG)</span></label>
+                    <span id="kk-counter" class="text-[11px] font-mono text-slate-400">0/16</span>
+                  </div>
+                  <input 
+                    type="text" 
+                    id="input-kk" 
+                    inputmode="numeric"
+                    maxlength="16"
+                    oninput="handleKkInput(this)"
+                    placeholder="321712xxxxxxxxxx" 
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-kdmp-500 focus:ring-2 focus:ring-kdmp-500/20 outline-none font-mono text-xs sm:text-sm"
+                  />
                 </div>
-            </div>
-        </section>
+              </div>
 
-        <!-- Materi 3 -->
-        <section class="glass-card rounded-2xl p-6 md:p-8 mb-12 shadow-xl">
-            <h2 class="text-2xl font-semibold text-blue-400 border-b border-slate-700 pb-3 mb-6 flex items-center gap-3">
-                <i class="fas fa-shield-alt"></i> 3. Proteksi Data & Enkripsi
-            </h2>
-            <div class="grid md:grid-cols-2 gap-6">
+              <!-- Nama Lengkap -->
+              <div>
+                <label for="input-nama" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+                <input 
+                  type="text" 
+                  id="input-nama" 
+                  required
+                  placeholder="Nama sesuai KTP" 
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-kdmp-500 focus:ring-2 focus:ring-kdmp-500/20 outline-none text-sm font-semibold uppercase"
+                />
+              </div>
+
+              <!-- Jenis Kelamin & Status -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <h3 class="text-xl font-medium text-white mb-2 text-indigo-300">Pentingnya Proteksi Data Pribadi</h3>
-                    <p class="text-sm text-slate-300 mb-3">
-                        Data pribadi (NIK, password, OTP) harus dijaga. Jika bocor, rentan terhadap penipuan (Phishing) atau pencurian. Hati-hati dengan Wi-Fi publik tanpa password karena mudah disadap.
-                    </p>
+                  <label for="input-jk" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Jenis Kelamin <span class="text-rose-500">*</span></label>
+                  <select id="input-jk" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-kdmp-500 outline-none text-sm bg-white font-medium">
+                    <option value="">-- Pilih --</option>
+                    <option value="LAKI-LAKI">LAKI-LAKI</option>
+                    <option value="PEREMPUAN">PEREMPUAN</option>
+                  </select>
                 </div>
+
                 <div>
-                    <h3 class="text-xl font-medium text-white mb-2 text-indigo-300">Penerapan Enkripsi</h3>
-                    <p class="text-sm text-slate-300 mb-2">
-                        <strong>Enkripsi</strong> adalah proses mengacak data asli (<em>plaintext</em>) menjadi teks rahasia (<em>ciphertext</em>). Data ini hanya bisa dibuka dengan "kunci" yang tepat.
-                    </p>
-                    <ul class="text-sm text-slate-300 list-disc pl-5">
-                        <li><strong>End-to-End Encryption:</strong> Pada WhatsApp, pesan hanya bisa dibaca pengirim dan penerima.</li>
-                        <li><strong>HTTPS:</strong> Ikon gembok di browser menandakan jalur komunikasi ke website aman.</li>
-                    </ul>
+                  <label for="input-kategori" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Status Pembeli</label>
+                  <select id="input-kategori" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-kdmp-500 outline-none text-sm bg-white font-medium">
+                    <option value="Anggota">Anggota Koperasi</option>
+                    <option value="Masyarakat Umum">Masyarakat Umum</option>
+                  </select>
                 </div>
-            </div>
+              </div>
 
-            <!-- Nilai Islami 3 -->
-            <div class="mt-6 bg-emerald-900/30 border border-emerald-700/50 p-4 rounded-xl flex gap-4 items-start">
-                <div class="bg-emerald-800/50 p-2 rounded-lg text-emerald-400">
-                    <i class="fas fa-shield-heart text-xl"></i>
-                </div>
-                <div>
-                    <h4 class="text-emerald-300 font-medium mb-1">Hikmah Islami: Amanah & Menjaga Aib</h4>
-                    <p class="text-sm text-slate-300 leading-relaxed">
-                        Menjaga keamanan data sangat selaras dengan sifat <strong>Amanah</strong> (dapat dipercaya). Islam melarang keras perbuatan mengintip privasi (<em>Tajassus</em>) atau menyebarkan rahasia dan aib orang lain. Enkripsi adalah ikhtiar kita menjaga amanah tersebut di ranah digital. Selain itu, pastikan selalu melakukan <em>Tabayyun</em> (meneliti kebenaran informasi) agar kita terhindar dari jebakan <em>Phishing</em> dan terhindar dari dosa menyebarkan hoaks atau fitnah.
-                    </p>
-                </div>
-            </div>
-        </section>
+              <!-- Alamat -->
+              <div>
+                <label for="input-alamat" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Alamat Lengkap <span class="text-rose-500">*</span></label>
+                <textarea 
+                  id="input-alamat" 
+                  rows="2" 
+                  required
+                  placeholder="Kp. ..., RT/RW ..., Desa Tamanjaya, Kec. Gununghalu" 
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-kdmp-500 focus:ring-2 focus:ring-kdmp-500/20 outline-none text-sm uppercase"
+                ></textarea>
+              </div>
 
-        <!-- QUIZ SECTION -->
-        <div id="quiz-container" class="glass-card rounded-2xl p-6 md:p-8 shadow-xl border-t-4 border-t-blue-500">
-            <div class="text-center mb-8">
-                <h2 class="text-3xl font-bold text-white mb-2">Uji Pemahaman</h2>
-                <p class="text-slate-400">Kerjakan 20 soal kuis di bawah ini untuk menguji pengetahuanmu.</p>
-            </div>
+              <!-- Pilihan Barang Kebutuhan Pokok Bersubsidi & Cek Kuota Otomatis -->
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Barang Bersubsidi yang Dibeli <span class="text-rose-500">*</span></label>
+                  <span class="text-[10px] font-semibold text-kdmp-700 bg-kdmp-100 px-2 py-0.5 rounded-full">Cek Kuota Otomatis</span>
+                </div>
 
-            <!-- Form Data Siswa -->
-            <div id="student-form" class="max-w-md mx-auto bg-slate-800 p-6 rounded-xl border border-slate-700">
-                <div id="form-error" class="hidden bg-red-900/50 text-red-300 p-3 rounded-lg text-sm mb-4 border border-red-800">
-                    Harap lengkapi Nama dan Kelas terlebih dahulu!
-                </div>
-                <div class="mb-4">
-                    <label class="block text-slate-300 text-sm font-bold mb-2" for="student-name">
-                        Nama Lengkap
-                    </label>
-                    <input class="w-full bg-slate-900 text-white border border-slate-600 rounded-lg py-2 px-3 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition" id="student-name" type="text" placeholder="Masukkan nama kamu...">
-                </div>
-                <div class="mb-6">
-                    <label class="block text-slate-300 text-sm font-bold mb-2" for="student-class">
-                        Kelas
-                    </label>
-                    <select class="w-full bg-slate-900 text-white border border-slate-600 rounded-lg py-2 px-3 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition appearance-none" id="student-class">
-                        <option value="">-- Pilih Kelas --</option>
-                        <option value="Kelas XA">Kelas XA</option>
-                        <option value="Kelas XB">Kelas XB</option>
-                    </select>
-                </div>
-                <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition shadow-lg shadow-blue-900/20">
-                    Mulai Kuis <i class="fas fa-arrow-right ml-2"></i>
-                </button>
-            </div>
-
-            <!-- Quiz Questions (Hidden initially) -->
-            <div id="questions-area" class="hidden">
-                <div class="flex justify-between items-center mb-6 bg-slate-800 p-4 rounded-lg border border-slate-700">
+                <!-- 1. Beras SPHP -->
+                <div id="item-row-sphp" class="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 transition">
+                  <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                    <input type="checkbox" id="chk-sphp" onchange="validateQuotaUI()" class="w-4 h-4 rounded text-kdmp-600 focus:ring-kdmp-500" />
                     <div>
-                        <span class="text-slate-400 text-sm">Peserta:</span>
-                        <span id="display-student" class="text-white font-semibold ml-2"></span>
+                      <p class="text-xs font-bold text-slate-800">1. Beras SPHP</p>
+                      <p id="status-sphp" class="text-[10px] text-slate-500">Maks. 1 bungkus / hari / NIK</p>
                     </div>
+                  </label>
+                  <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-1 rounded">1 Bks</span>
                 </div>
 
-                <div id="questions-list" class="space-y-8">
-                    <!-- Questions will be injected here via JS -->
-                </div>
-
-                <div id="quiz-error" class="hidden bg-red-900/50 text-red-300 p-4 rounded-lg text-sm mt-8 border border-red-800 text-center">
-                    Harap jawab seluruh pertanyaan sebelum mengumpulkan! (Ada pertanyaan yang terlewat)
-                </div>
-
-                <button onclick="submitQuiz()" class="w-full mt-8 bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-4 rounded-lg transition shadow-lg text-lg">
-                    Kumpulkan Jawaban <i class="fas fa-check-circle ml-2"></i>
-                </button>
-            </div>
-
-            <!-- Results Area (Hidden initially) -->
-            <div id="result-area" class="hidden text-center py-8">
-                <div class="inline-block p-6 rounded-full bg-slate-800 border-4 border-blue-500 mb-6 w-40 h-40 flex items-center justify-center">
-                    <span id="score-display" class="text-5xl font-bold text-white">100</span>
-                </div>
-                <h3 class="text-2xl font-bold text-white mb-2" id="result-greeting">Luar Biasa, Budi!</h3>
-                <p class="text-slate-400 mb-6" id="result-class">Kelas XA</p>
-                <div class="max-w-md mx-auto bg-slate-800 p-4 rounded-lg border border-slate-700 text-left mb-8">
-                    <div class="flex justify-between mb-2">
-                        <span class="text-slate-400">Jawaban Benar:</span>
-                        <span id="correct-count" class="text-green-400 font-bold">20</span>
+                <!-- 2. Gas LPG 3 Kg -->
+                <div id="item-row-lpg" class="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 transition">
+                  <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                    <input type="checkbox" id="chk-lpg" onchange="validateQuotaUI()" class="w-4 h-4 rounded text-kdmp-600 focus:ring-kdmp-500" />
+                    <div>
+                      <p class="text-xs font-bold text-slate-800">2. Gas LPG 3 Kg</p>
+                      <p id="status-lpg" class="text-[10px] text-slate-500">Maks. 1 tabung / minggu / KK</p>
                     </div>
-                    <div class="flex justify-between">
-                        <span class="text-slate-400">Jawaban Salah:</span>
-                        <span id="wrong-count" class="text-red-400 font-bold">0</span>
+                  </label>
+                  <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-1 rounded">1 Tbg</span>
+                </div>
+
+                <!-- 3. Pupuk Urea -->
+                <div class="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200">
+                  <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                    <input type="checkbox" id="chk-urea" onchange="toggleQtyInput('urea')" class="w-4 h-4 rounded text-kdmp-600 focus:ring-kdmp-500" />
+                    <div>
+                      <p class="text-xs font-bold text-slate-800">3. Pupuk Urea</p>
+                      <p class="text-[10px] text-slate-500">Pupuk Bersubsidi</p>
                     </div>
+                  </label>
+                  <div class="flex items-center gap-1">
+                    <input type="number" id="qty-urea" min="1" max="50" value="1" disabled class="w-14 px-2 py-1 text-xs font-bold text-center border border-slate-300 rounded-lg disabled:bg-slate-100 disabled:text-slate-400" />
+                    <span class="text-[11px] font-medium text-slate-500">Zak</span>
+                  </div>
                 </div>
-                <button onclick="location.reload()" class="bg-slate-700 hover:bg-slate-600 text-white py-2 px-6 rounded-lg transition">
-                    <i class="fas fa-redo mr-2"></i> Ulangi Materi & Kuis
-                </button>
-                <button id="btn-view-data" class="mt-4 sm:mt-0 sm:ml-4 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-6 rounded-lg transition shadow-lg shadow-indigo-900/20">
-                    <i class="fas fa-table mr-2"></i> Lihat Data Spreadsheet
-                </button>
-            </div>
 
-            <!-- Spreadsheet Area (Hidden initially) -->
-            <div id="spreadsheet-area" class="hidden mt-8 border-t border-slate-700 pt-8">
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-2xl font-bold text-white"><i class="fas fa-database text-indigo-400 mr-2"></i> Database Rekap Nilai</h2>
-                    <button id="btn-close-data" class="text-slate-400 hover:text-white transition bg-slate-800 p-2 rounded-lg">
-                        <i class="fas fa-times"></i> Tutup
-                    </button>
+                <!-- 4. Pupuk NPK -->
+                <div class="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200">
+                  <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                    <input type="checkbox" id="chk-npk" onchange="toggleQtyInput('npk')" class="w-4 h-4 rounded text-kdmp-600 focus:ring-kdmp-500" />
+                    <div>
+                      <p class="text-xs font-bold text-slate-800">4. Pupuk NPK</p>
+                      <p class="text-[10px] text-slate-500">Pupuk Bersubsidi</p>
+                    </div>
+                  </label>
+                  <div class="flex items-center gap-1">
+                    <input type="number" id="qty-npk" min="1" max="50" value="1" disabled class="w-14 px-2 py-1 text-xs font-bold text-center border border-slate-300 rounded-lg disabled:bg-slate-100 disabled:text-slate-400" />
+                    <span class="text-[11px] font-medium text-slate-500">Zak</span>
+                  </div>
                 </div>
-                <div class="overflow-x-auto rounded-xl border border-slate-700 bg-slate-900/50">
-                    <table class="w-full text-left border-collapse whitespace-nowrap">
-                        <thead>
-                            <tr class="bg-slate-800 text-slate-300 text-sm uppercase tracking-wider border-b border-slate-700">
-                                <th class="p-4">Waktu (WIB)</th>
-                                <th class="p-4">Nama Siswa</th>
-                                <th class="p-4">Kelas</th>
-                                <th class="p-4 text-center">Benar</th>
-                                <th class="p-4 text-center">Nilai Akhir</th>
-                            </tr>
-                        </thead>
-                        <tbody id="spreadsheet-body" class="text-slate-300 divide-y divide-slate-700/50">
-                            <tr><td colspan="5" class="p-4 text-center text-slate-500">Memuat data dari database...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
 
+                <!-- 5. Minyak Kita -->
+                <div id="item-row-minyak" class="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 transition">
+                  <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                    <input type="checkbox" id="chk-minyak" onchange="validateQuotaUI()" class="w-4 h-4 rounded text-kdmp-600 focus:ring-kdmp-500" />
+                    <div>
+                      <p class="text-xs font-bold text-slate-800">5. Minyak Kita</p>
+                      <p id="status-minyak" class="text-[10px] text-slate-500">Maks. 1 liter / hari / NIK</p>
+                    </div>
+                  </label>
+                  <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-1 rounded">1 Ltr</span>
+                </div>
+
+                <!-- Peringatan Pelanggaran Kuota -->
+                <div id="quota-alert-box" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2">
+                  <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-rose-600"></i>
+                  <span id="quota-alert-text"></span>
+                </div>
+              </div>
+
+              <!-- Keterangan Opsional -->
+              <div>
+                <label for="input-keterangan" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Catatan Tambahan (Opsional)</label>
+                <input 
+                  type="text" 
+                  id="input-keterangan" 
+                  placeholder="Catatan tambahan jika ada..." 
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-kdmp-500 outline-none text-sm"
+                />
+              </div>
+
+              <!-- Tombol Simpan -->
+              <div class="pt-1">
+                <button type="submit" id="btn-submit-visit" class="w-full py-3.5 px-5 rounded-xl bg-kdmp-600 hover:bg-kdmp-700 disabled:bg-slate-400 disabled:cursor-not-allowed active:scale-[0.99] text-white font-bold text-base shadow-md shadow-kdmp-600/20 transition flex items-center justify-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                  <span>Simpan Transaksi Bersubsidi</span>
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-    </main>
 
-    <footer class="text-center py-6 text-slate-500 text-sm border-t border-slate-800">
-        &copy; 2026 Modul Informatika SMA. Designed for Interactive Learning.
-    </footer>
+      </div>
+    </section>
 
-    <!-- Application Logic -->
-    <script>
-        // ====================================================================
-        // GANTI TULISAN DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
-        // ====================================================================
-        const scriptURL = 'https://script.google.com/macros/s/AKfycbygwsyCpf1xtNcCMoCXARxlfbluPflNz9rc-WUYTbk9Ot9DM7F6bfHmBFD9cKd3dfc_/exec';
+    <!-- ===================================================================== -->
+    <!-- TAB 2: DATABASE ANGGOTA & IMPORT EXCEL (SOLUSI 1)                     -->
+    <!-- ===================================================================== -->
+    <section id="tab-database" class="tab-content hidden space-y-6">
+      
+      <!-- Banner Import Excel -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="file-spreadsheet" class="w-6 h-6 text-emerald-600"></i>
+              <span>Import Database dari File Excel Lama</span>
+            </h2>
+            <p class="text-sm text-slate-500">
+              Unggah file Excel (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">.xlsx</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">.xls</code>, atau <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">.csv</code>) yang berisi kolom <strong>NIK, Nama, Jenis Kelamin, Alamat</strong>.
+            </p>
+          </div>
 
-        // Data Pertanyaan
-        const quizData = [
-            {
-                question: "Apa yang dimaksud dengan Jaringan Lokal (LAN)?",
-                options: ["Jaringan global di seluruh dunia", "Jaringan yang mencakup wilayah kecil seperti gedung atau sekolah", "Jaringan yang hanya bisa digunakan dengan kabel", "Jaringan satelit luar angkasa"],
-                answer: 1
-            },
-            {
-                question: "Manakah di bawah ini yang merupakan contoh penerapan jaringan lokal?",
-                options: ["Mengakses website luar negeri", "Bermain game online server Eropa", "Jaringan komputer di Laboratorium TIK sekolah", "Menghubungkan HP ke satelit"],
-                answer: 2
-            },
-            {
-                question: "Kumpulan dari banyak jaringan lokal di seluruh dunia yang saling terhubung disebut...",
-                options: ["Internet", "Intranet", "Bluetooth", "Tethering"],
-                answer: 0
-            },
-            {
-                question: "Media penghubung jaringan yang menggunakan gelombang radio tanpa kabel fisik disebut jaringan...",
-                options: ["Wired", "Nirkabel (Wireless)", "Fiber Optik", "UTP"],
-                answer: 1
-            },
-            {
-                question: "Contoh dari jaringan kabel (Wired Network) adalah...",
-                options: ["Wi-Fi", "Sinyal 4G", "Kabel Fiber Optik", "Bluetooth"],
-                answer: 2
-            },
-            {
-                question: "Alat yang berfungsi memancarkan dan menerima gelombang radio untuk komunikasi seluler sering disebut...",
-                options: ["Router", "Kabel LAN", "BTS (Base Transceiver Station)", "Server"],
-                answer: 2
-            },
-            {
-                question: "Teknologi jaringan seluler yang sangat ideal untuk streaming video HD dan video call karena kecepatannya adalah...",
-                options: ["1G", "2G", "4G (LTE)", "Edge"],
-                answer: 2
-            },
-            {
-                question: "Proses ketika HP secara otomatis mencari menara pemancar baru saat kita bepergian ke luar kota agar tidak terputus disebut...",
-                options: ["Tethering", "Handoff", "Enkripsi", "Phishing"],
-                answer: 1
-            },
-            {
-                question: "Fitur yang digunakan untuk membagikan koneksi internet dari HP ke laptop adalah...",
-                options: ["Handoff", "Tethering / Personal Hotspot", "Mode Pesawat", "Enkripsi"],
-                answer: 1
-            },
-            {
-                question: "Generasi seluler terbaru yang memiliki kecepatan luar biasa dan latensi (jeda) sangat rendah adalah...",
-                options: ["3G", "4G", "5G", "Satelit"],
-                answer: 2
-            },
-            {
-                question: "Informasi yang menunjuk pada identitas seseorang seperti NIK, password, dan OTP disebut...",
-                options: ["Data Publik", "Data Pribadi", "Data Enkripsi", "Data Palsu"],
-                answer: 1
-            },
-            {
-                question: "Mengapa kita harus berhati-hati saat menggunakan Wi-Fi publik di kafe tanpa password?",
-                options: ["Karena harganya mahal", "Karena membuat HP cepat rusak", "Karena data kita rentan disadap oleh peretas", "Karena sinyalnya selalu buruk"],
-                answer: 2
-            },
-            {
-                question: "Kejahatan dunia maya dengan mengirim tautan palsu (misal undangan nikah .apk) untuk mencuri data disebut...",
-                options: ["Hacking", "Carding", "Phishing", "Handoff"],
-                answer: 2
-            },
-            {
-                question: "Proses menyandikan atau mengacak teks asli menjadi teks yang tidak dapat dibaca disebut...",
-                options: ["Enkripsi", "Dekripsi", "Browsing", "Tethering"],
-                answer: 0
-            },
-            {
-                question: "Dalam enkripsi, data asli yang belum diacak dan masih bisa dibaca dengan jelas disebut...",
-                options: ["Ciphertext", "Plaintext", "Password", "Kunci rahasia"],
-                answer: 1
-            },
-            {
-                question: "Teks atau data yang sudah berhasil diacak (dienkripsi) dan tidak bisa langsung dibaca disebut...",
-                options: ["Plaintext", "Ciphertext", "URL", "HTTPS"],
-                answer: 1
-            },
-            {
-                question: "Teknologi yang digunakan oleh WhatsApp agar pesan hanya bisa dibaca oleh pengirim dan penerima saja adalah...",
-                options: ["Wi-Fi Public", "Handoff", "End-to-End Encryption", "4G LTE"],
-                answer: 2
-            },
-            {
-                question: "Tanda bahwa sebuah website aman (jalur komunikasinya dienkripsi) biasanya ditunjukkan pada browser dengan adanya...",
-                options: ["Warna merah pada layar", "Ikon gembok dan awalan HTTPS pada alamat web", "Tulisan HTTP saja", "Ikon bintang di sebelah alamat web"],
-                answer: 1
-            },
-            {
-                question: "Apa tujuan utama dari memberikan password pada dokumen Word atau Excel (File Encryption)?",
-                options: ["Agar ukuran file menjadi lebih kecil", "Agar tampilan dokumen lebih menarik", "Melindungi isi dokumen agar tidak bisa dibuka oleh orang yang tidak berhak", "Agar file tidak terkena virus"],
-                answer: 2
-            },
-            {
-                question: "Manakah pernyataan yang BENAR mengenai jaringan internet?",
-                options: ["Internet lebih kecil cakupannya dibanding jaringan lokal", "Saat terhubung ke internet, perangkat kita sepenuhnya aman dari ancaman tanpa perlu pelindung", "Internet adalah kumpulan jaringan lokal yang saling terhubung secara global", "Internet hanya bisa diakses menggunakan kabel fiber optik"],
-                answer: 2
-            }
-        ];
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="openAnggotaModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>+ Tambah Warga / Anggota</span>
+            </button>
 
-        // Variabel global
-        let studentName = "";
-        let studentClass = "";
-
-        // Fungsi Memulai Kuis (Validasi Form)
-        window.startQuiz = function() {
-            const nameInput = document.getElementById('student-name').value.trim();
-            const classInput = document.getElementById('student-class').value;
-            const errorBox = document.getElementById('form-error');
-
-            if (nameInput === "" || classInput === "") {
-                errorBox.classList.remove('hidden');
-                return; // Stop execution
-            }
-
-            // Save data
-            studentName = nameInput;
-            studentClass = classInput;
+            <button onclick="downloadExcelTemplate()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-2">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Unduh Contoh Format Excel</span>
+            </button>
             
-            // UI Updates
-            errorBox.classList.add('hidden');
-            document.getElementById('student-form').classList.add('hidden');
-            document.getElementById('questions-area').classList.remove('hidden');
-            document.getElementById('display-student').innerText = `${studentName} (${studentClass})`;
+            <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-kdmp-600 hover:bg-kdmp-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Pilih File Excel (.xlsx)</span>
+              <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" onchange="handleExcelImport(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
 
-            renderQuestions();
-        };
+      <!-- Tabel Database Terdaftar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-slate-800">Daftar Warga / Anggota Terdaftar</h3>
+            <p class="text-xs text-slate-500">Total <span id="db-table-count" class="font-bold text-slate-700">0</span> data tersimpan di memori & siap dicari instan</p>
+          </div>
+          
+          <div class="flex items-center gap-2">
+            <button onclick="promptBulkDeleteAnggota()" id="btn-bulk-delete-db" class="hidden px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold whitespace-nowrap items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              <span>Hapus Terpilih (<span id="db-selected-count">0</span>)</span>
+            </button>
+            <input 
+              type="text" 
+              id="db-filter-input" 
+              oninput="renderDatabaseTable()"
+              placeholder="Filter nama / NIK / alamat..." 
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-kdmp-500 w-full sm:w-64"
+            />
+            <button onclick="exportDatabaseToExcel()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Export</span>
+            </button>
+          </div>
+        </div>
 
-        // Render semua 20 pertanyaan
-        function renderQuestions() {
-            const listContainer = document.getElementById('questions-list');
-            listContainer.innerHTML = ''; // Kosongkan dulu
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-500">
+                <th class="py-3 px-4 w-10">
+                  <input type="checkbox" id="db-select-all-checkbox" onchange="toggleSelectAllDb(this.checked)" title="Pilih Semua yang Tampil" class="w-4 h-4 rounded text-kdmp-600 focus:ring-kdmp-500 cursor-pointer" />
+                </th>
+                <th class="py-3 px-4">NIK / No. KK</th>
+                <th class="py-3 px-4">Nama Lengkap</th>
+                <th class="py-3 px-4">L/P</th>
+                <th class="py-3 px-4">Alamat</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="database-table-body" class="divide-y divide-slate-100 text-sm">
+              <tr>
+                <td colspan="7" class="py-8 text-center text-slate-400">Belum ada data anggota. Silakan import file Excel atau catat kunjungan baru.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-            quizData.forEach((q, index) => {
-                const questionDiv = document.createElement('div');
-                questionDiv.className = "bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-sm";
+    </section>
 
-                // Question Title
-                const qTitle = document.createElement('h4');
-                qTitle.className = "text-lg font-medium text-white mb-4";
-                qTitle.innerHTML = `<span class="text-blue-400 mr-2">${index + 1}.</span> ${q.question}`;
-                questionDiv.appendChild(qTitle);
+    <!-- ===================================================================== -->
+    <!-- TAB 3: CETAK KARTU QR ANGGOTA (SOLUSI 2)                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-kartu" class="tab-content hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="id-card" class="w-6 h-6 text-kdmp-600"></i>
+              <span>Cetak Kartu Anggota QR Code (Ukuran ID Card CR80)</span>
+            </h2>
+            <p class="text-sm text-slate-500 mt-0.5">
+              Pilih anggota yang akan dibuatkan kartu QR Code. Saat belanja berikutnya, pengurus cukup pindai QR pada kartu ini.
+            </p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button onclick="selectAllForCards()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold">
+              Pilih 8 Pertama
+            </button>
+            <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-kdmp-600 hover:bg-kdmp-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-2">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Cetak Kartu Terpilih (<span id="selected-card-count">0</span>)</span>
+            </button>
+          </div>
+        </div>
 
-                // Options Container
-                const optionsDiv = document.createElement('div');
-                optionsDiv.className = "grid gap-3";
+        <!-- Pencarian & Pilihan Anggota untuk Dicetak -->
+        <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-3">
+            <input 
+              type="text" 
+              id="card-search-input" 
+              oninput="renderCardSelector()"
+              placeholder="Cari nama/NIK anggota untuk dicetak kartunya..." 
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-kdmp-500"
+            />
+            <div id="card-selector-list" class="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-96 overflow-y-auto">
+              <!-- Daftar checkbox anggota -->
+            </div>
+          </div>
 
-                q.options.forEach((opt, optIndex) => {
-                    const label = document.createElement('label');
-                    label.className = "relative flex cursor-pointer";
-                    
-                    const radio = document.createElement('input');
-                    radio.type = "radio";
-                    radio.name = `question_${index}`;
-                    radio.value = optIndex;
-                    radio.className = "custom-radio sr-only"; // hide native radio
+          <!-- Preview Kartu ID Card -->
+          <div class="lg:col-span-7 bg-slate-100 rounded-2xl p-4 sm:p-6 border border-slate-200">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Pratinjau Kartu Belanja / Anggota KDMP:</p>
+            <div id="cards-preview-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="col-span-full text-center py-12 text-slate-400 text-sm">
+                Centang nama anggota di sebelah kiri untuk melihat pratinjau kartu QR Code.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-                    const customDesign = document.createElement('div');
-                    customDesign.className = "w-full p-3 rounded-lg border border-slate-600 bg-slate-700/50 text-slate-300 hover:bg-slate-600 transition duration-200 flex items-center";
-                    customDesign.innerText = opt;
+    <!-- ===================================================================== -->
+    <!-- TAB 4: RIWAYAT KUNJUNGAN & EXPORT LAPORAN                             -->
+    <!-- ===================================================================== -->
+    <section id="tab-riwayat" class="tab-content hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Log Kunjungan Belanja Koperasi</h2>
+            <p class="text-xs text-slate-500">Rekap seluruh transaksi kunjungan yang tercatat</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="syncPendingVisits()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>Sinkronkan Cloud</span>
+            </button>
+            <button onclick="exportVisitsToExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>Export Laporan Excel</span>
+            </button>
+          </div>
+        </div>
 
-                    label.appendChild(radio);
-                    label.appendChild(customDesign);
-                    optionsDiv.appendChild(label);
-                });
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-500">
+                <th class="py-3 px-4">Waktu</th>
+                <th class="py-3 px-4">NIK & No. KK</th>
+                <th class="py-3 px-4">Nama Lengkap</th>
+                <th class="py-3 px-4">Barang Dibeli</th>
+                <th class="py-3 px-4">Alamat</th>
+                <th class="py-3 px-4">Metode</th>
+                <th class="py-3 px-4">Status Sync</th>
+              </tr>
+            </thead>
+            <tbody id="visits-table-body" class="divide-y divide-slate-100 text-sm">
+              <tr>
+                <td colspan="7" class="py-8 text-center text-slate-400">Belum ada riwayat kunjungan belanja.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-                questionDiv.appendChild(optionsDiv);
-                listContainer.appendChild(questionDiv);
+  </main>
+
+  <!-- Area Khusus Print Kartu (Hanya muncul saat window.print() dipanggil) -->
+  <div id="print-area" class="hidden"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PENGATURAN GOOGLE SHEETS                                        -->
+  <!-- ===================================================================== -->
+  <div id="modal-settings" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
+      <div class="p-5 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="cloud" class="w-5 h-5 text-emerald-400"></i>
+          <h3 class="font-bold text-base">Integrasi Google Spreadsheet</h3>
+        </div>
+        <button onclick="closeModal('modal-settings')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Hubungkan aplikasi ini dengan Google Spreadsheet Anda agar setiap data yang diinput pengurus di HP/Laptop otomatis masuk ke Google Sheets secara <em>real-time</em>.
+        </p>
+
+        <div>
+          <label for="gas-url-input" class="block text-xs font-bold uppercase text-slate-700 mb-1.5">URL Web App Google Apps Script</label>
+          <input 
+            type="url" 
+            id="gas-url-input" 
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec" 
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-kdmp-500 outline-none text-xs font-mono"
+          />
+        </div>
+
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1.5">
+          <p class="font-bold text-slate-800">Status Koneksi & File Spreadsheet:</p>
+          <p>URL Web App Koperasi KDMP Tamanjaya sudah terpasang otomatis sebagai bawaan aplikasi.</p>
+          <div id="spreadsheet-link-box" class="hidden pt-1">
+            <a id="spreadsheet-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Buka File Google Spreadsheet di Drive</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button onclick="closeModal('modal-settings')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold">Batal</button>
+          <button onclick="saveGasSettings()" class="px-4 py-2 rounded-xl bg-kdmp-600 hover:bg-kdmp-700 text-white text-xs font-semibold">Simpan & Tarik Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL CRUD TAMBAH / EDIT DATA WARGA & ANGGOTA                         -->
+  <!-- ===================================================================== -->
+  <div id="modal-anggota-crud" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="p-5 bg-kdmp-800 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="user-cog" class="w-5 h-5 text-emerald-300"></i>
+          <h3 id="modal-crud-title" class="font-bold text-base">Tambah Data Warga / Anggota</h3>
+        </div>
+        <button onclick="closeModal('modal-anggota-crud')" class="text-emerald-200 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="crud-anggota-form" onsubmit="handleSaveAnggotaCrud(event)" class="p-5 space-y-4">
+        <input type="hidden" id="crud-old-nik" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="crud-nik" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">NIK <span class="text-rose-500">*</span></label>
+            <input type="text" id="crud-nik" required maxlength="16" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 16)" placeholder="16 Digit NIK" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-kdmp-500 outline-none font-mono text-sm" />
+          </div>
+          <div>
+            <label for="crud-kk" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">No. KK</label>
+            <input type="text" id="crud-kk" maxlength="16" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 16)" placeholder="16 Digit No. KK" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-kdmp-500 outline-none font-mono text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label for="crud-nama" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+          <input type="text" id="crud-nama" required placeholder="Nama sesuai KTP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-kdmp-500 outline-none text-sm font-semibold uppercase" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="crud-jk" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Jenis Kelamin <span class="text-rose-500">*</span></label>
+            <select id="crud-jk" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-kdmp-500 outline-none text-sm bg-white font-medium">
+              <option value="LAKI-LAKI">LAKI-LAKI</option>
+              <option value="PEREMPUAN">PEREMPUAN</option>
+            </select>
+          </div>
+          <div>
+            <label for="crud-status" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Status <span class="text-rose-500">*</span></label>
+            <select id="crud-status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-kdmp-500 outline-none text-sm bg-white font-medium">
+              <option value="Anggota">Anggota</option>
+              <option value="Masyarakat Umum">Masyarakat Umum</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="crud-alamat" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Alamat Lengkap <span class="text-rose-500">*</span></label>
+          <textarea id="crud-alamat" rows="2" required placeholder="Kp. ..., RT/RW ..., Desa Tamanjaya, Gununghalu" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-kdmp-500 outline-none text-sm uppercase"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-anggota-crud')" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-kdmp-600 hover:bg-kdmp-700 text-white text-xs font-bold shadow-sm">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL KONFIRMASI HAPUS DATA ANGGOTA                                   -->
+  <!-- ===================================================================== -->
+  <div id="modal-delete-confirm" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-5 flex items-start gap-3.5">
+        <div class="p-3 rounded-full bg-rose-100 text-rose-600 shrink-0">
+          <i data-lucide="trash-2" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">Hapus Data Warga / Anggota?</h3>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+            Anda akan menghapus data <strong id="delete-target-name" class="text-slate-900"></strong> (NIK: <span id="delete-target-nik" class="font-mono"></span>) dari daftar database dan Google Sheets. Tindakan ini tidak dapat dibatalkan.
+          </p>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeModal('modal-delete-confirm')" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-white text-slate-700 text-xs font-semibold">Batal</button>
+        <button type="button" onclick="confirmDeleteAnggota()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Ya, Hapus Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. STATE APLIKASI & PENYIMPANAN LOKAL (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY_ANGGOTA = 'kdmp_tamanjaya_anggota_v1';
+    const STORAGE_KEY_KUNJUNGAN = 'kdmp_tamanjaya_kunjungan_v1';
+    const STORAGE_KEY_GAS_URL = 'kdmp_tamanjaya_gas_url_v1';
+    const STORAGE_KEY_SHEET_URL = 'kdmp_tamanjaya_sheet_url_v1';
+    const DEFAULT_GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzOXyqHyYzPmvhcvGhmlRpvQsO4pUe49BU0ieD_662oe0BE66hwlXK2j9ZAA8Vkmv730g/exec';
+
+    let masterAnggota = [];
+    let logKunjungan = [];
+    let gasWebAppUrl = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_WEBAPP_URL;
+    let spreadsheetDirectUrl = localStorage.getItem(STORAGE_KEY_SHEET_URL) || '';
+    let selectedCardNiks = new Set();
+    let selectedDbNiks = new Set();
+    let html5QrCode = null;
+    let isScanning = false;
+    let isProcessingScan = false;
+    let isTorchOn = false;
+    let availableCameras = [];
+    let currentCameraIndex = 0;
+
+    // Inisialisasi saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      loadLocalData();
+      setupQuickSearchListener();
+      refreshAllUI();
+
+      if (gasWebAppUrl) {
+        document.getElementById('gas-url-input').value = gasWebAppUrl;
+        fetchDataFromGoogleSheets(true);
+      }
+      updateSpreadsheetLinkUI();
+    });
+
+    function loadLocalData() {
+      try {
+        const rawAnggota = localStorage.getItem(STORAGE_KEY_ANGGOTA);
+        const rawKunjungan = localStorage.getItem(STORAGE_KEY_KUNJUNGAN);
+        masterAnggota = rawAnggota ? JSON.parse(rawAnggota) : [];
+        logKunjungan = rawKunjungan ? JSON.parse(rawKunjungan) : [];
+      } catch (e) {
+        console.error('Gagal memuat data lokal:', e);
+        masterAnggota = [];
+        logKunjungan = [];
+      }
+    }
+
+    function saveLocalData() {
+      localStorage.setItem(STORAGE_KEY_ANGGOTA, JSON.stringify(masterAnggota));
+      localStorage.setItem(STORAGE_KEY_KUNJUNGAN, JSON.stringify(logKunjungan));
+    }
+
+    // =========================================================================
+    // 6. SOLUSI 2: PEMINDAI QR CODE KAMERA & GALERI FOTO (HTML5-QRCODE TURBO)
+    // =========================================================================
+    function toggleQrScanner() {
+      if (isScanning) {
+        stopQrScanner();
+      } else {
+        startQrScanner();
+      }
+    }
+
+    async function startQrScanner(cameraIdOverride = null) {
+      const wrapper = document.getElementById('qr-scanner-wrapper');
+      const btnLabel = document.getElementById('scanner-btn-label');
+      const helpBox = document.getElementById('camera-permission-help');
+      const errorDetail = document.getElementById('camera-error-detail');
+      const activeCamLabel = document.getElementById('camera-active-label');
+      const switchCamBtn = document.getElementById('btn-switch-camera');
+      const torchBtn = document.getElementById('btn-toggle-torch');
+
+      wrapper.classList.remove('hidden');
+      helpBox.classList.add('hidden');
+      torchBtn.classList.add('hidden');
+      isTorchOn = false;
+      isProcessingScan = false;
+      btnLabel.textContent = 'Membuka Kamera...';
+
+      // Cek apakah dibuka via protokol non-aman (file:// atau http:// non-localhost)
+      if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        helpBox.classList.remove('hidden');
+        errorDetail.textContent = 'Browser memblokir kamera karena halaman dibuka tanpa HTTPS (misalnya dibuka langsung dari file penyimpanan HP).';
+        btnLabel.textContent = 'Buka Kamera Scan QR';
+        lucide.createIcons();
+        return;
+      }
+
+      // Inisialisasi instance dengan akselerasi hardware native BarcodeDetector & khusus QR_CODE saja
+      if (!html5QrCode) {
+        const formats = typeof Html5QrcodeSupportedFormats !== 'undefined'
+          ? [Html5QrcodeSupportedFormats.QR_CODE]
+          : undefined;
+        html5QrCode = new Html5Qrcode("qr-reader", {
+          formatsToSupport: formats,
+          useBarCodeDetectorIfSupported: true,
+          verbose: false
+        });
+      }
+
+      // Konfigurasi FPS tinggi (25 FPS) + kotak pindai lebar + resolusi optimal agar fokus instan
+      const qrConfig = {
+        fps: 25,
+        qrbox: (viewfinderWidth, viewfinderHeight) => {
+          const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+          const boxSize = Math.max(180, Math.floor(minEdge * 0.78));
+          return { width: boxSize, height: boxSize };
+        },
+        aspectRatio: 1.333333,
+        disableFlip: false,
+        videoConstraints: {
+          facingMode: "environment",
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          focusMode: { ideal: "continuous" }
+        }
+      };
+
+      const onScanSuccess = (decodedText) => {
+        if (isProcessingScan) return;
+        isProcessingScan = true;
+        handleQrDecoded(decodedText);
+      };
+      const onScanError = () => { /* Abaikan frame kosong */ };
+
+      try {
+        // 1. Langsung start kamera belakang tanpa menunggu getCameras() agar buka kamera jauh lebih cepat
+        const cameraTarget = cameraIdOverride ? cameraIdOverride : { facingMode: "environment" };
+        await html5QrCode.start(cameraTarget, qrConfig, onScanSuccess, onScanError);
+
+        isScanning = true;
+        btnLabel.textContent = 'Tutup Kamera QR';
+        activeCamLabel.textContent = 'Kamera Siap • Arahkan ke QR';
+
+        // 2. Cek dukungan senter (Torch) & daftar kamera di latar belakang (non-blocking)
+        setTimeout(async () => {
+          try {
+            const capabilities = html5QrCode.getRunningTrackCameraCapabilities();
+            if (capabilities && capabilities.torchFeature && capabilities.torchFeature().isSupported()) {
+              torchBtn.classList.remove('hidden');
+            }
+          } catch (e) { /* Abaikan jika perangkat tidak mendukung torch */ }
+
+          if (availableCameras.length === 0) {
+            try {
+              availableCameras = await Html5Qrcode.getCameras();
+              if (availableCameras.length > 1) {
+                switchCamBtn.classList.remove('hidden');
+              }
+            } catch (e) { /* Abaikan */ }
+          } else if (availableCameras.length > 1) {
+            switchCamBtn.classList.remove('hidden');
+          }
+        }, 150);
+
+      } catch (err) {
+        console.warn('Percobaan kamera utama gagal, mencoba fallback default:', err);
+        try {
+          await html5QrCode.start({ facingMode: "user" }, { fps: 20, qrbox: 220 }, onScanSuccess, onScanError);
+          isScanning = true;
+          btnLabel.textContent = 'Tutup Kamera QR';
+          activeCamLabel.textContent = 'Kamera Default Aktif';
+        } catch (fallbackErr) {
+          isScanning = false;
+          btnLabel.textContent = 'Buka Kamera Scan QR';
+          helpBox.classList.remove('hidden');
+          errorDetail.textContent = `Detail: ${fallbackErr?.message || fallbackErr || 'Izin kamera ditolak oleh browser.'}`;
+          lucide.createIcons();
+          showToast('Kamera tidak dapat diakses. Gunakan tombol Scan Foto QR atau aktifkan izin kamera.', 'error');
+        }
+      }
+    }
+
+    async function toggleCameraTorch() {
+      if (!html5QrCode || !isScanning) return;
+      const torchBtn = document.getElementById('btn-toggle-torch');
+      try {
+        const capabilities = html5QrCode.getRunningTrackCameraCapabilities();
+        if (capabilities && capabilities.torchFeature && capabilities.torchFeature().isSupported()) {
+          isTorchOn = !isTorchOn;
+          await capabilities.torchFeature().apply(isTorchOn);
+          torchBtn.textContent = isTorchOn ? 'Senter: ON' : 'Senter';
+          torchBtn.classList.toggle('bg-amber-500', isTorchOn);
+          torchBtn.classList.toggle('bg-amber-600', !isTorchOn);
+        }
+      } catch (e) {
+        showToast('Lampu flash tidak didukung pada lensa ini.', 'warning');
+      }
+    }
+
+    async function switchNextCamera() {
+      if (availableCameras.length <= 1) return;
+      currentCameraIndex = (currentCameraIndex + 1) % availableCameras.length;
+      const nextCam = availableCameras[currentCameraIndex];
+      if (html5QrCode && isScanning) {
+        await html5QrCode.stop();
+        isScanning = false;
+      }
+      await startQrScanner(nextCam.id);
+      document.getElementById('camera-active-label').textContent = `Aktif: ${nextCam.label || 'Kamera ' + (currentCameraIndex + 1)}`;
+    }
+
+    async function handleQrFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      try {
+        if (isScanning) {
+          await stopQrScanner();
+        }
+        if (!html5QrCode) {
+          html5QrCode = new Html5Qrcode("qr-reader");
+        }
+        showToast('Memindai QR Code dari gambar...', 'info');
+        const decodedText = await html5QrCode.scanFile(file, false);
+        handleQrDecoded(decodedText);
+      } catch (err) {
+        console.error('Gagal memindai QR dari file:', err);
+        showToast('QR Code tidak terbaca pada foto tersebut. Pastikan gambar jelas & tidak blur.', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    async function stopQrScanner() {
+      const wrapper = document.getElementById('qr-scanner-wrapper');
+      const btnLabel = document.getElementById('scanner-btn-label');
+      const torchBtn = document.getElementById('btn-toggle-torch');
+
+      if (html5QrCode && isScanning) {
+        try {
+          await html5QrCode.stop();
+        } catch (e) {
+          console.warn('Error saat menghentikan kamera:', e);
+        }
+      }
+      isScanning = false;
+      isProcessingScan = false;
+      isTorchOn = false;
+      if (torchBtn) torchBtn.classList.add('hidden');
+      if (wrapper) wrapper.classList.add('hidden');
+      if (btnLabel) btnLabel.textContent = 'Buka Kamera Scan QR';
+    }
+
+    function handleQrDecoded(decodedText) {
+      let parsed = null;
+      try {
+        parsed = JSON.parse(decodedText);
+      } catch (e) {
+        // Jika QR hanya berisi string NIK atau format pipe NIK|NAMA|JK|ALAMAT
+        const parts = String(decodedText || '').split('|');
+        if (parts.length >= 2) {
+          parsed = {
+            nik: parts[0].replace(/\D/g, ''),
+            nama: parts[1],
+            jk: parts[2] || 'LAKI-LAKI',
+            alamat: parts[3] || '',
+            kk: parts[4] || '',
+            status: parts[5] || 'Anggota'
+          };
+        } else {
+          const cleanNik = String(decodedText || '').replace(/\D/g, '');
+          if (cleanNik) parsed = { nik: cleanNik };
+        }
+      }
+
+      if (!parsed || (!parsed.nik && !parsed.nama)) {
+        isProcessingScan = false;
+        showToast('Format QR Code tidak dikenali sebagai Kartu KDMP.', 'error');
+        return;
+      }
+
+      const existing = parsed.nik ? masterAnggota.find(a => a.nik === String(parsed.nik).trim()) : null;
+      const personData = existing ? { ...parsed, ...existing } : parsed;
+
+      stopQrScanner();
+      selectPersonToForm(personData, 'Scan QR Kartu');
+    }
+
+    // =========================================================================
+    // 7. TABEL DATABASE, CRUD ANGGOTA & PILIH BANYAK / SEMUA
+    // =========================================================================
+    function renderDatabaseTable() {
+      const tbody = document.getElementById('database-table-body');
+      const filterEl = document.getElementById('db-filter-input');
+      const countEl = document.getElementById('db-table-count');
+      if (!tbody) return;
+
+      const q = (filterEl ? filterEl.value : '').trim().toLowerCase();
+      const filtered = masterAnggota.filter(a =>
+        !q ||
+        (a.nama && a.nama.toLowerCase().includes(q)) ||
+        (a.nik && a.nik.includes(q)) ||
+        (a.kk && a.kk.includes(q)) ||
+        (a.alamat && a.alamat.toLowerCase().includes(q))
+      );
+
+      if (countEl) countEl.textContent = masterAnggota.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data warga/anggota yang cocok.</td></tr>`;
+        updateBulkDeleteBar();
+        return;
+      }
+
+      tbody.innerHTML = filtered.slice(0, 300).map(a => {
+        const isChecked = selectedDbNiks.has(a.nik);
+        const isUmum = String(a.status || '').toLowerCase().includes('umum');
+        return `
+          <tr class="hover:bg-slate-50/80 transition ${isChecked ? 'bg-rose-50/40' : ''}">
+            <td class="py-3 px-4">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectSingleDb('${escapeHtml(a.nik)}', this.checked)" class="w-4 h-4 rounded text-kdmp-600 focus:ring-kdmp-500 cursor-pointer" />
+            </td>
+            <td class="py-3 px-4 font-mono text-xs">
+              <div class="font-semibold text-slate-700">NIK: ${escapeHtml(a.nik || '-')}</div>
+              <div class="text-slate-400 text-[11px]">KK: ${escapeHtml(a.kk || '-')}</div>
+            </td>
+            <td class="py-3 px-4 font-bold text-slate-800 uppercase">${escapeHtml(a.nama)}</td>
+            <td class="py-3 px-4 text-xs font-semibold text-slate-600">${String(a.jk || '').startsWith('P') ? 'P' : 'L'}</td>
+            <td class="py-3 px-4 text-xs text-slate-600 max-w-xs truncate">${escapeHtml(a.alamat)}</td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${isUmum ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'}">
+                ${escapeHtml(a.status || 'Anggota')}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick='useAnggotaForKasir(${JSON.stringify(a).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-lg bg-kdmp-600 hover:bg-kdmp-700 text-white text-xs font-semibold transition">
+                  Input Belanja
+                </button>
+                <button type="button" onclick='openAnggotaModal(${JSON.stringify(a).replace(/'/g, "&#39;")})' title="Edit Data" class="p-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 transition">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="promptDeleteAnggota('${escapeHtml(a.nik)}')" title="Hapus Data" class="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateBulkDeleteBar();
+      lucide.createIcons();
+    }
+
+    function useAnggotaForKasir(person) {
+      switchTab('kasir');
+      selectPersonToForm(person, 'Database Anggota');
+    }
+
+    function toggleSelectSingleDb(nik, checked) {
+      if (!nik) return;
+      if (checked) selectedDbNiks.add(nik);
+      else selectedDbNiks.delete(nik);
+      updateBulkDeleteBar();
+    }
+
+    function toggleSelectAllDb(checked) {
+      const q = (document.getElementById('db-filter-input')?.value || '').trim().toLowerCase();
+      const filtered = masterAnggota.filter(a =>
+        !q ||
+        (a.nama && a.nama.toLowerCase().includes(q)) ||
+        (a.nik && a.nik.includes(q)) ||
+        (a.kk && a.kk.includes(q)) ||
+        (a.alamat && a.alamat.toLowerCase().includes(q))
+      ).slice(0, 300);
+
+      filtered.forEach(a => {
+        if (!a.nik) return;
+        if (checked) selectedDbNiks.add(a.nik);
+        else selectedDbNiks.delete(a.nik);
+      });
+      renderDatabaseTable();
+    }
+
+    function updateBulkDeleteBar() {
+      const btn = document.getElementById('btn-bulk-delete-db');
+      const countSpan = document.getElementById('db-selected-count');
+      const selectAllChk = document.getElementById('db-select-all-checkbox');
+      if (!btn || !countSpan) return;
+
+      countSpan.textContent = selectedDbNiks.size;
+      if (selectedDbNiks.size > 0) {
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('inline-flex');
+        if (selectAllChk) selectAllChk.checked = false;
+      }
+    }
+
+    function openAnggotaModal(person = null) {
+      const title = document.getElementById('modal-crud-title');
+      document.getElementById('crud-old-nik').value = person ? (person.nik || '') : '';
+      document.getElementById('crud-nik').value = person ? (person.nik || '') : '';
+      document.getElementById('crud-kk').value = person ? (person.kk || '') : '';
+      document.getElementById('crud-nama').value = person ? (person.nama || '') : '';
+      document.getElementById('crud-jk').value = person ? (normalizeGender(person.jk) || 'LAKI-LAKI') : 'LAKI-LAKI';
+      document.getElementById('crud-status').value = person && String(person.status || '').toLowerCase().includes('umum') ? 'Masyarakat Umum' : 'Anggota';
+      document.getElementById('crud-alamat').value = person ? (person.alamat || '') : '';
+      title.textContent = person ? 'Edit Data Warga / Anggota' : 'Tambah Data Warga / Anggota';
+      openModal('modal-anggota-crud');
+    }
+
+    async function handleSaveAnggotaCrud(event) {
+      event.preventDefault();
+      const oldNik = document.getElementById('crud-old-nik').value.trim();
+      const nik = document.getElementById('crud-nik').value.trim();
+      const kk = document.getElementById('crud-kk').value.trim();
+      const nama = document.getElementById('crud-nama').value.trim().toUpperCase();
+      const jk = document.getElementById('crud-jk').value;
+      const status = document.getElementById('crud-status').value;
+      const alamat = document.getElementById('crud-alamat').value.trim().toUpperCase();
+
+      if (!nik || !nama || !alamat) {
+        showToast('NIK, Nama, dan Alamat wajib diisi.', 'error');
+        return;
+      }
+
+      const personObj = { nik, kk, nama, jk, alamat, status };
+      const targetSearchNik = oldNik || nik;
+      const idx = masterAnggota.findIndex(a => a.nik === targetSearchNik);
+
+      if (idx >= 0) {
+        masterAnggota[idx] = personObj;
+      } else {
+        masterAnggota.unshift(personObj);
+      }
+
+      saveLocalData();
+      closeModal('modal-anggota-crud');
+      refreshAllUI();
+      showToast(`Data ${nama} berhasil disimpan.`, 'success');
+
+      if (gasWebAppUrl) {
+        fetch(gasWebAppUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'upsert_anggota', oldNik: targetSearchNik, data: personObj })
+        }).catch(err => console.warn('Gagal sync CRUD ke Sheets:', err));
+      }
+    }
+
+    let pendingDeleteNiks = [];
+
+    function promptDeleteAnggota(nik) {
+      const person = masterAnggota.find(a => a.nik === nik);
+      if (!person) return;
+      pendingDeleteNiks = [nik];
+      document.getElementById('delete-target-name').textContent = person.nama;
+      document.getElementById('delete-target-nik').textContent = person.nik;
+      openModal('modal-delete-confirm');
+    }
+
+    function promptBulkDeleteAnggota() {
+      if (selectedDbNiks.size === 0) return;
+      pendingDeleteNiks = Array.from(selectedDbNiks);
+      document.getElementById('delete-target-name').textContent = `${pendingDeleteNiks.length} Data Terpilih`;
+      document.getElementById('delete-target-nik').textContent = pendingDeleteNiks.slice(0, 3).join(', ') + (pendingDeleteNiks.length > 3 ? '...' : '');
+      openModal('modal-delete-confirm');
+    }
+
+    async function confirmDeleteAnggota() {
+      if (pendingDeleteNiks.length === 0) return;
+      const delSet = new Set(pendingDeleteNiks);
+      masterAnggota = masterAnggota.filter(a => !delSet.has(a.nik));
+      pendingDeleteNiks.forEach(n => {
+        selectedDbNiks.delete(n);
+        selectedCardNiks.delete(n);
+      });
+
+      saveLocalData();
+      closeModal('modal-delete-confirm');
+      refreshAllUI();
+      showToast(`${pendingDeleteNiks.length} data berhasil dihapus.`, 'success');
+
+      if (gasWebAppUrl) {
+        const payload = pendingDeleteNiks.length === 1
+          ? { action: 'delete_anggota', nik: pendingDeleteNiks[0] }
+          : { action: 'bulk_delete_anggota', niks: pendingDeleteNiks };
+        fetch(gasWebAppUrl, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        }).catch(err => console.warn('Gagal hapus di Sheets:', err));
+      }
+      pendingDeleteNiks = [];
+    }
+
+    // =========================================================================
+    // 8. CETAK KARTU QR ANGGOTA & MASYARAKAT UMUM (SOLUSI 2)
+    // =========================================================================
+    function renderCardSelector() {
+      const listEl = document.getElementById('card-selector-list');
+      const searchEl = document.getElementById('card-search-input');
+      if (!listEl) return;
+
+      const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const filtered = masterAnggota.filter(a =>
+        !q ||
+        (a.nama && a.nama.toLowerCase().includes(q)) ||
+        (a.nik && a.nik.includes(q)) ||
+        (a.alamat && a.alamat.toLowerCase().includes(q))
+      ).slice(0, 100);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-4 text-xs text-slate-400 text-center">Tidak ada data anggota tersedia.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(a => {
+        const checked = selectedCardNiks.has(a.nik);
+        return `
+          <label class="flex items-center gap-3 p-3 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCardSelection('${escapeHtml(a.nik)}', this.checked)" class="w-4 h-4 rounded text-kdmp-600 focus:ring-kdmp-500" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(a.nama)}</p>
+              <p class="text-[11px] font-mono text-slate-500">NIK: ${escapeHtml(a.nik)} • ${escapeHtml(a.status || 'Anggota')}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleCardSelection(nik, checked) {
+      if (checked) selectedCardNiks.add(nik);
+      else selectedCardNiks.delete(nik);
+      renderCardsPreview();
+    }
+
+    function selectAllForCards() {
+      selectedCardNiks.clear();
+      masterAnggota.slice(0, 8).forEach(a => {
+        if (a.nik) selectedCardNiks.add(a.nik);
+      });
+      renderCardSelector();
+      renderCardsPreview();
+    }
+
+    function buildCardHtml(person, qrDomId) {
+      const isUmum = String(person.status || '').toLowerCase().includes('umum');
+      const headerBg = isUmum ? 'bg-slate-800' : 'bg-kdmp-800';
+      const badgeBg = isUmum ? 'bg-blue-100 text-blue-800 border-blue-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300';
+      const titleLabel = isUmum ? 'MASYARAKAT UMUM' : 'ANGGOTA KDMP TAMANJAYA GUNUNGHALU';
+      const footerLabel = isUmum ? 'KARTU BELANJA MASYARAKAT UMUM' : 'KARTU ANGGOTA KOPERASI KDMP';
+
+      return `
+        <div class="w-[325px] h-[205px] rounded-xl border-2 ${isUmum ? 'border-slate-700' : 'border-kdmp-700'} bg-white shadow-sm overflow-hidden flex flex-col justify-between select-none">
+          <div class="${headerBg} text-white px-3.5 py-2 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-extrabold tracking-wide leading-tight uppercase">${titleLabel}</p>
+              <p class="text-[8px] text-white/80">Desa Tamanjaya • Kec. Gununghalu</p>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[8px] font-extrabold uppercase border ${badgeBg}">
+              ${isUmum ? 'UMUM' : 'ANGGOTA'}
+            </span>
+          </div>
+
+          <div class="px-3.5 py-2 flex items-center gap-3 flex-1">
+            <div id="${qrDomId}" class="w-[88px] h-[88px] shrink-0 bg-white p-1 border border-slate-200 rounded-lg flex items-center justify-center"></div>
+            <div class="min-w-0 flex-1 space-y-1">
+              <p class="text-xs font-extrabold text-slate-900 uppercase leading-tight line-clamp-2">${escapeHtml(person.nama)}</p>
+              <p class="text-[10px] font-mono font-bold text-slate-700">NIK: ${escapeHtml(person.nik)}</p>
+              ${person.kk ? `<p class="text-[9px] font-mono text-slate-500">KK: ${escapeHtml(person.kk)}</p>` : ''}
+              <p class="text-[9px] text-slate-600 uppercase leading-snug line-clamp-2">${escapeHtml(person.alamat)}</p>
+            </div>
+          </div>
+
+          <div class="px-3.5 py-1 bg-slate-100 border-t border-slate-200 flex items-center justify-between text-[8px] font-bold text-slate-600">
+            <span>${footerLabel}</span>
+            <span>SCAN DI KASIR</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCardsPreview() {
+      const previewGrid = document.getElementById('cards-preview-grid');
+      const printArea = document.getElementById('print-area');
+      const countSpan = document.getElementById('selected-card-count');
+      if (!previewGrid || !printArea) return;
+
+      const selectedPeople = masterAnggota.filter(a => selectedCardNiks.has(a.nik));
+      if (countSpan) countSpan.textContent = selectedPeople.length;
+
+      if (selectedPeople.length === 0) {
+        previewGrid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-sm">Centang nama anggota di sebelah kiri untuk melihat pratinjau kartu QR Code.</div>`;
+        printArea.innerHTML = '';
+        return;
+      }
+
+      previewGrid.innerHTML = selectedPeople.map((p, idx) => buildCardHtml(p, `qr-prev-${idx}`)).join('');
+      printArea.innerHTML = selectedPeople.map((p, idx) => buildCardHtml(p, `qr-print-${idx}`)).join('');
+
+      selectedPeople.forEach((p, idx) => {
+        const qrPayload = JSON.stringify({
+          nik: p.nik,
+          kk: p.kk || '',
+          nama: p.nama,
+          jk: p.jk,
+          alamat: p.alamat,
+          status: p.status || 'Anggota'
+        });
+        const prevBox = document.getElementById(`qr-prev-${idx}`);
+        const printBox = document.getElementById(`qr-print-${idx}`);
+        if (prevBox && typeof QRCode !== 'undefined') {
+          new QRCode(prevBox, { text: qrPayload, width: 78, height: 78, correctLevel: QRCode.CorrectLevel.M });
+        }
+        if (printBox && typeof QRCode !== 'undefined') {
+          new QRCode(printBox, { text: qrPayload, width: 78, height: 78, correctLevel: QRCode.CorrectLevel.M });
+        }
+      });
+    }
+
+    // =========================================================================
+    // 9. RIWAYAT KUNJUNGAN & SINKRONISASI GOOGLE SHEETS
+    // =========================================================================
+    function renderVisitsTable() {
+      const tbody = document.getElementById('visits-table-body');
+      const recentList = document.getElementById('recent-visits-list');
+
+      if (recentList) {
+        if (logKunjungan.length === 0) {
+          recentList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada kunjungan dicatat hari ini.</p>`;
+        } else {
+          recentList.innerHTML = logKunjungan.slice(0, 5).map(v => `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(v.nama)}</p>
+                <p class="text-[11px] text-kdmp-700 font-semibold truncate">${escapeHtml(v.ringkasanBarang || '-')}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-[10px] font-mono text-slate-500">${escapeHtml((v.waktu || '').split(' ')[1] || v.waktu)}</p>
+                <span class="text-[10px] font-semibold ${v.synced ? 'text-emerald-600' : 'text-amber-600'}">
+                  ${v.synced ? '✓ Cloud' : '• Lokal'}
+                </span>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      if (!tbody) return;
+      if (logKunjungan.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada riwayat kunjungan belanja.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = logKunjungan.slice(0, 250).map(v => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(v.waktu)}</td>
+          <td class="py-3 px-4 font-mono text-xs">
+            <div class="font-semibold text-slate-700">${escapeHtml(v.nik)}</div>
+            ${v.kk ? `<div class="text-[11px] text-slate-400">KK: ${escapeHtml(v.kk)}</div>` : ''}
+          </td>
+          <td class="py-3 px-4 font-bold text-slate-800 text-xs sm:text-sm">${escapeHtml(v.nama)}</td>
+          <td class="py-3 px-4 text-xs font-semibold text-kdmp-700">${escapeHtml(v.ringkasanBarang || '-')}</td>
+          <td class="py-3 px-4 text-xs text-slate-600 max-w-xs truncate">${escapeHtml(v.alamat)}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(v.metode || '-')}</td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${v.synced ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+              ${v.synced ? 'Tersinkron' : 'Menunggu Sync'}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function refreshAllUI() {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayCount = logKunjungan.filter(v => v.tanggalIso === todayIso || (v.waktu && v.waktu.startsWith(todayIso))).length;
+      const qrCount = logKunjungan.filter(v => String(v.metode || '').toLowerCase().includes('qr')).length;
+      const pendingCount = logKunjungan.filter(v => !v.synced).length;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText('stat-today-count', todayCount);
+      setText('stat-db-count', masterAnggota.length);
+      setText('stat-qr-count', qrCount);
+      setText('stat-pending-sync', pendingCount);
+      setText('badge-total-anggota', masterAnggota.length);
+      setText('badge-total-kunjungan', logKunjungan.length);
+
+      const emptyHint = document.getElementById('empty-db-hint');
+      if (emptyHint) {
+        emptyHint.classList.toggle('hidden', masterAnggota.length > 0);
+      }
+
+      renderDatabaseTable();
+      renderVisitsTable();
+    }
+
+    async function pushVisitToGoogleSheets(visitObj) {
+      if (!gasWebAppUrl) return;
+      try {
+        const res = await fetch(gasWebAppUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'save_visit', data: visitObj })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          visitObj.synced = true;
+          if (json.spreadsheetUrl) {
+            spreadsheetDirectUrl = json.spreadsheetUrl;
+            localStorage.setItem(STORAGE_KEY_SHEET_URL, spreadsheetDirectUrl);
+            updateSpreadsheetLinkUI();
+          }
+          saveLocalData();
+          refreshAllUI();
+        }
+      } catch (err) {
+        console.warn('Sync kunjungan tertunda (offline):', err);
+      }
+    }
+
+    async function syncPendingVisits() {
+      if (!gasWebAppUrl) {
+        showToast('URL Google Apps Script belum diatur.', 'warning');
+        return;
+      }
+      const pending = logKunjungan.filter(v => !v.synced);
+      if (pending.length === 0) {
+        await fetchDataFromGoogleSheets(false);
+        return;
+      }
+      showToast(`Menyinkronkan ${pending.length} transaksi tertunda...`, 'info');
+      for (const item of pending) {
+        await pushVisitToGoogleSheets(item);
+      }
+      showToast('Sinkronisasi selesai!', 'success');
+    }
+
+    async function fetchDataFromGoogleSheets(silent = false) {
+      if (!gasWebAppUrl) return;
+      updateSyncBadge('syncing', 'Menghubungkan Cloud...');
+      try {
+        const res = await fetch(gasWebAppUrl);
+        const json = await res.json();
+        if (json.status === 'success') {
+          if (json.spreadsheetUrl) {
+            spreadsheetDirectUrl = json.spreadsheetUrl;
+            localStorage.setItem(STORAGE_KEY_SHEET_URL, spreadsheetDirectUrl);
+            updateSpreadsheetLinkUI();
+          }
+          if (Array.isArray(json.anggota) && json.anggota.length > 0) {
+            const map = new Map(masterAnggota.map(a => [a.nik, a]));
+            json.anggota.forEach(a => {
+              if (a.nik) map.set(a.nik, a);
             });
+            masterAnggota = Array.from(map.values());
+          }
+          if (Array.isArray(json.kunjungan) && json.kunjungan.length > 0) {
+            const visitMap = new Map(logKunjungan.map(v => [v.id, v]));
+            json.kunjungan.forEach(v => {
+              if (v.id && !visitMap.has(v.id)) {
+                visitMap.set(v.id, { ...v, synced: true });
+              }
+            });
+            logKunjungan = Array.from(visitMap.values());
+          }
+          saveLocalData();
+          refreshAllUI();
+          updateSyncBadge('online', 'Terhubung Google Sheets');
+          if (!silent) showToast('Data berhasil ditarik dari Google Spreadsheet.', 'success');
+        } else {
+          updateSyncBadge('offline', 'Mode Lokal (Cek Script)');
+        }
+      } catch (err) {
+        console.warn('Gagal mengambil data dari Google Sheets:', err);
+        updateSyncBadge('offline', 'Mode Lokal (Offline Ready)');
+        if (!silent) showToast('Gagal terhubung ke Google Sheets. Data tetap aman tersimpan lokal.', 'warning');
+      }
+    }
+
+    function saveGasSettings() {
+      const url = document.getElementById('gas-url-input').value.trim();
+      gasWebAppUrl = url || DEFAULT_GAS_WEBAPP_URL;
+      localStorage.setItem(STORAGE_KEY_GAS_URL, gasWebAppUrl);
+      closeModal('modal-settings');
+      fetchDataFromGoogleSheets(false);
+    }
+
+    function updateSyncBadge(state, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-text');
+      if (label) label.textContent = text;
+      if (dot) {
+        dot.className = 'w-2 h-2 rounded-full ' + (
+          state === 'online' ? 'bg-emerald-400' :
+          state === 'syncing' ? 'bg-sky-400 animate-ping' : 'bg-amber-400'
+        );
+      }
+    }
+
+    function updateSpreadsheetLinkUI() {
+      const box = document.getElementById('spreadsheet-link-box');
+      const link = document.getElementById('spreadsheet-direct-link');
+      if (box && link && spreadsheetDirectUrl) {
+        link.href = spreadsheetDirectUrl;
+        box.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 10. UTILITAS MODAL, TOAST & FORMATTER
+    // =========================================================================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        lucide.createIcons();
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function normalizeGender(val) {
+      const s = String(val || '').trim().toUpperCase();
+      if (s === 'P' || s.startsWith('PEREMPUAN') || s.startsWith('WANITA') || s === 'F') return 'PEREMPUAN';
+      if (s === 'L' || s.startsWith('LAKI') || s.startsWith('PRIA') || s === 'M') return 'LAKI-LAKI';
+      return '';
+    }
+
+    function formatDateTimeIndonesia(dateObj) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 2. NAVIGASI TAB & PENCARIAN CEPAT AUTOCOMPLETE (SOLUSI 1)
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-white', 'text-kdmp-900', 'shadow-sm', 'font-semibold');
+        btn.classList.add('text-emerald-100', 'hover:bg-white/10', 'font-medium');
+      });
+
+      const targetTab = document.getElementById(`tab-${tabName}`);
+      const targetBtn = document.getElementById(`tab-btn-${tabName}`);
+      if (targetTab) targetTab.classList.remove('hidden');
+      if (targetBtn) {
+        targetBtn.classList.add('active', 'bg-white', 'text-kdmp-900', 'shadow-sm', 'font-semibold');
+        targetBtn.classList.remove('text-emerald-100', 'hover:bg-white/10', 'font-medium');
+      }
+
+      if (tabName !== 'kasir' && isScanning) {
+        stopQrScanner();
+      }
+      if (tabName === 'kartu') {
+        renderCardSelector();
+        renderCardsPreview();
+      }
+      lucide.createIcons();
+    }
+
+    function setupQuickSearchListener() {
+      const input = document.getElementById('quick-search-input');
+      const resultsBox = document.getElementById('autocomplete-results');
+      const clearBtn = document.getElementById('btn-clear-search');
+      if (!input) return;
+
+      input.addEventListener('input', () => {
+        const query = input.value.trim().toLowerCase();
+        clearBtn.classList.toggle('hidden', query.length === 0);
+
+        if (query.length < 2) {
+          resultsBox.classList.add('hidden');
+          resultsBox.innerHTML = '';
+          return;
         }
 
-        // Fungsi Mengumpulkan Kuis
-        window.submitQuiz = async function() {
-            const errorBox = document.getElementById('quiz-error');
-            let answeredCount = 0;
-            let correctAnswers = 0;
+        const matches = masterAnggota.filter(p =>
+          (p.nama && p.nama.toLowerCase().includes(query)) ||
+          (p.nik && p.nik.includes(query)) ||
+          (p.kk && p.kk.includes(query)) ||
+          (p.alamat && p.alamat.toLowerCase().includes(query))
+        ).slice(0, 15);
 
-            // Loop untuk cek jawaban
-            for (let i = 0; i < quizData.length; i++) {
-                const selected = document.querySelector(`input[name="question_${i}"]:checked`);
-                if (selected) {
-                    answeredCount++;
-                    if (parseInt(selected.value) === quizData[i].answer) {
-                        correctAnswers++;
-                    }
-                }
-            }
+        if (matches.length === 0) {
+          resultsBox.innerHTML = `<div class="p-3.5 text-xs text-slate-500 text-center">Tidak ada data cocok. Silakan isi manual di formulir sebelah kanan.</div>`;
+        } else {
+          resultsBox.innerHTML = matches.map(p => `
+            <button type="button" onclick='selectPersonToForm(${JSON.stringify(p).replace(/'/g, "&#39;")}, "Pencarian Cepat")' class="w-full text-left p-3 hover:bg-emerald-50 transition flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHtml(p.nama)}</p>
+                <p class="text-[11px] font-mono text-slate-500">NIK: ${escapeHtml(p.nik)} ${p.kk ? '• KK: ' + escapeHtml(p.kk) : ''}</p>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(p.alamat)}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${String(p.status || '').toLowerCase().includes('umum') ? 'bg-blue-50 text-blue-700' : 'bg-emerald-100 text-emerald-700'}">
+                ${escapeHtml(p.status || 'Anggota')}
+              </span>
+            </button>
+          `).join('');
+        }
+        resultsBox.classList.remove('hidden');
+      });
+    }
 
-            // Validasi apakah semua sudah diisi
-            if (answeredCount < quizData.length) {
-                errorBox.classList.remove('hidden');
-                errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                return;
-            }
+    function clearQuickSearch() {
+      const input = document.getElementById('quick-search-input');
+      const resultsBox = document.getElementById('autocomplete-results');
+      const clearBtn = document.getElementById('btn-clear-search');
+      if (input) input.value = '';
+      if (resultsBox) {
+        resultsBox.classList.add('hidden');
+        resultsBox.innerHTML = '';
+      }
+      if (clearBtn) clearBtn.classList.add('hidden');
+    }
 
-            // Lulus validasi
-            errorBox.classList.add('hidden');
-            
-            const submitBtn = document.querySelector('button[onclick="submitQuiz()"]');
-            const originalBtnText = submitBtn.innerHTML;
-            submitBtn.innerHTML = 'Menyimpan ke Database... <i class="fas fa-spinner fa-spin ml-2"></i>';
-            submitBtn.disabled = true;
+    function selectPersonToForm(person, metode = 'Pencarian Cepat') {
+      document.getElementById('input-metode').value = metode;
+      document.getElementById('input-nik').value = person.nik || '';
+      document.getElementById('input-kk').value = person.kk || '';
+      document.getElementById('input-nama').value = (person.nama || '').toUpperCase();
+      document.getElementById('input-jk').value = normalizeGender(person.jk) || '';
+      document.getElementById('input-kategori').value = String(person.status || '').toLowerCase().includes('umum') ? 'Masyarakat Umum' : 'Anggota';
+      document.getElementById('input-alamat').value = (person.alamat || '').toUpperCase();
 
-            const finalScore = (correctAnswers / quizData.length) * 100;
-            const wrongAnswers = quizData.length - correctAnswers;
+      document.getElementById('nik-counter').textContent = `${(person.nik || '').length}/16`;
+      document.getElementById('kk-counter').textContent = `${(person.kk || '').length}/16`;
+      document.getElementById('form-mode-subtitle').textContent = `Terisi otomatis via ${metode}`;
 
-            // Kirim data ke Google Sheets via Google Apps Script
-            try {
-                if(scriptURL !== 'https://script.google.com/macros/s/AKfycbz1mRGuldyhP3aq8ccl7Gws8d3CZWUuM9EJEEL1HV8LD_ifjH1jbQyJBlDTA2e1f6al/exec') {
-                    await fetch(scriptURL, {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            name: studentName,
-                            className: studentClass,
-                            score: finalScore,
-                            correct: correctAnswers
-                        }),
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' } // Memakai text/plain mencegah error blokir keamanan (CORS) browser
-                    });
-                } else {
-                    console.warn("URL Google Apps Script belum diisi! Data hanya ditampilkan lokal, belum masuk ke Google Sheets.");
-                }
-            } catch (error) {
-                console.error("Gagal menyimpan ke Google Sheets:", error);
-            }
+      clearQuickSearch();
+      validateQuotaUI();
+      showToast(`Data ${person.nama} siap diproses (${metode}).`, 'success');
+    }
 
-            submitBtn.innerHTML = originalBtnText;
-            submitBtn.disabled = false;
+    // =========================================================================
+    // 3. VALIDASI KUOTA BARANG BERSUBSIDI & SIMPAN TRANSAKSI KASIR
+    // =========================================================================
+    function handleNikInput(el) {
+      el.value = el.value.replace(/\D/g, '').slice(0, 16);
+      document.getElementById('nik-counter').textContent = `${el.value.length}/16`;
+      if (el.value.length === 16) {
+        const existing = masterAnggota.find(a => a.nik === el.value);
+        if (existing && !document.getElementById('input-nama').value.trim()) {
+          selectPersonToForm(existing, 'Auto-NIK');
+          return;
+        }
+      }
+      validateQuotaUI();
+    }
 
-            // Tampilkan hasil
-            document.getElementById('questions-area').classList.add('hidden');
-            document.getElementById('result-area').classList.remove('hidden');
-            
-            const scoreDisplay = document.getElementById('score-display');
-            scoreDisplay.innerText = finalScore;
-            
-            if (finalScore >= 80) {
-                scoreDisplay.parentElement.classList.replace('border-blue-500', 'border-green-500');
-                scoreDisplay.parentElement.classList.replace('bg-slate-800', 'bg-green-900/30');
-            } else if (finalScore >= 60) {
-                scoreDisplay.parentElement.classList.replace('border-blue-500', 'border-yellow-500');
-            } else {
-                scoreDisplay.parentElement.classList.replace('border-blue-500', 'border-red-500');
-                scoreDisplay.parentElement.classList.replace('bg-slate-800', 'bg-red-900/30');
-            }
+    function handleKkInput(el) {
+      el.value = el.value.replace(/\D/g, '').slice(0, 16);
+      document.getElementById('kk-counter').textContent = `${el.value.length}/16`;
+      validateQuotaUI();
+    }
 
-            let greetingStr = "";
-            if(finalScore === 100) greetingStr = "Sempurna,";
-            else if(finalScore >= 80) greetingStr = "Luar Biasa,";
-            else if(finalScore >= 60) greetingStr = "Kerja Bagus,";
-            else greetingStr = "Tetap Semangat,";
+    function toggleQtyInput(type) {
+      const chk = document.getElementById(`chk-${type}`);
+      const qty = document.getElementById(`qty-${type}`);
+      if (chk && qty) {
+        qty.disabled = !chk.checked;
+        if (chk.checked && (!qty.value || Number(qty.value) < 1)) {
+          qty.value = 1;
+        }
+      }
+    }
 
-            document.getElementById('result-greeting').innerText = `${greetingStr} ${studentName}!`;
-            document.getElementById('result-class').innerText = studentClass;
-            document.getElementById('correct-count').innerText = correctAnswers;
-            document.getElementById('wrong-count').innerText = wrongAnswers;
-            
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+    function validateQuotaUI() {
+      const nik = document.getElementById('input-nik').value.trim();
+      const kk = document.getElementById('input-kk').value.trim();
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
+
+      const chkSphp = document.getElementById('chk-sphp');
+      const chkLpg = document.getElementById('chk-lpg');
+      const chkMinyak = document.getElementById('chk-minyak');
+
+      const statusSphp = document.getElementById('status-sphp');
+      const statusLpg = document.getElementById('status-lpg');
+      const statusMinyak = document.getElementById('status-minyak');
+
+      const rowSphp = document.getElementById('item-row-sphp');
+      const rowLpg = document.getElementById('item-row-lpg');
+      const rowMinyak = document.getElementById('item-row-minyak');
+
+      const alertBox = document.getElementById('quota-alert-box');
+      const alertText = document.getElementById('quota-alert-text');
+      const warnings = [];
+
+      // Reset status visual
+      [
+        { chk: chkSphp, st: statusSphp, row: rowSphp, def: 'Maks. 1 bungkus / hari / NIK' },
+        { chk: chkLpg, st: statusLpg, row: rowLpg, def: 'Maks. 1 tabung / minggu / KK' },
+        { chk: chkMinyak, st: statusMinyak, row: rowMinyak, def: 'Maks. 1 liter / hari / NIK' }
+      ].forEach(item => {
+        item.chk.disabled = false;
+        item.st.textContent = item.def;
+        item.st.className = 'text-[10px] text-slate-500';
+        item.row.classList.remove('bg-rose-50', 'border-rose-300');
+        item.row.classList.add('bg-white', 'border-slate-200');
+      });
+
+      // 1. Cek Beras SPHP & Minyak Kita berdasarkan NIK hari ini
+      if (nik) {
+        const todayNikVisits = logKunjungan.filter(v => v.nik === nik && (v.tanggalIso === todayIso || (v.waktu && v.waktu.startsWith(todayIso))));
+        const boughtSphpToday = todayNikVisits.find(v => v.items && Number(v.items.sphp) > 0);
+        if (boughtSphpToday) {
+          chkSphp.checked = false;
+          chkSphp.disabled = true;
+          statusSphp.textContent = `Sudah beli hari ini (${boughtSphpToday.waktu.split(' ')[1] || 'Tercatat'})`;
+          statusSphp.className = 'text-[10px] font-bold text-rose-600';
+          rowSphp.classList.remove('bg-white', 'border-slate-200');
+          rowSphp.classList.add('bg-rose-50', 'border-rose-300');
+          warnings.push('Kuota Beras SPHP hari ini untuk NIK ini sudah habis.');
+        }
+
+        const boughtMinyakToday = todayNikVisits.find(v => v.items && Number(v.items.minyak) > 0);
+        if (boughtMinyakToday) {
+          chkMinyak.checked = false;
+          chkMinyak.disabled = true;
+          statusMinyak.textContent = `Sudah beli hari ini (${boughtMinyakToday.waktu.split(' ')[1] || 'Tercatat'})`;
+          statusMinyak.className = 'text-[10px] font-bold text-rose-600';
+          rowMinyak.classList.remove('bg-white', 'border-slate-200');
+          rowMinyak.classList.add('bg-rose-50', 'border-rose-300');
+          warnings.push('Kuota Minyak Kita hari ini untuk NIK ini sudah habis.');
+        }
+      }
+
+      // 2. Cek Gas LPG 3 Kg berdasarkan No. KK dalam 7 hari terakhir
+      if (kk) {
+        const recentKkLpg = logKunjungan.find(v => {
+          if (v.kk !== kk || !v.items || Number(v.items.lpg) <= 0) return false;
+          const ts = v.timestamp || (v.waktu ? new Date(v.waktu.replace(' ', 'T')).getTime() : 0);
+          return ts >= sevenDaysAgo;
+        });
+        if (recentKkLpg) {
+          chkLpg.checked = false;
+          chkLpg.disabled = true;
+          statusLpg.textContent = `Sudah diambil oleh ${recentKkLpg.nama} (${recentKkLpg.waktu.slice(0, 10)})`;
+          statusLpg.className = 'text-[10px] font-bold text-rose-600';
+          rowLpg.classList.remove('bg-white', 'border-slate-200');
+          rowLpg.classList.add('bg-rose-50', 'border-rose-300');
+          warnings.push(`Kuota Gas LPG 3 Kg minggu ini untuk KK ${kk} sudah diambil oleh ${recentKkLpg.nama}.`);
+        }
+      }
+
+      if (warnings.length > 0) {
+        alertBox.classList.remove('hidden');
+        alertText.textContent = warnings.join(' ');
+      } else {
+        alertBox.classList.add('hidden');
+        alertText.textContent = '';
+      }
+    }
+
+    function resetKasirForm() {
+      document.getElementById('kasir-form').reset();
+      document.getElementById('input-metode').value = 'Input Manual Baru';
+      document.getElementById('nik-counter').textContent = '0/16';
+      document.getElementById('kk-counter').textContent = '0/16';
+      document.getElementById('form-mode-subtitle').textContent = 'Pilih dari pencarian/QR atau isi baru';
+      document.getElementById('qty-urea').disabled = true;
+      document.getElementById('qty-npk').disabled = true;
+      validateQuotaUI();
+    }
+
+    async function handleSaveVisit(event) {
+      event.preventDefault();
+      const nik = document.getElementById('input-nik').value.trim();
+      const kk = document.getElementById('input-kk').value.trim();
+      const nama = document.getElementById('input-nama').value.trim().toUpperCase();
+      const jk = document.getElementById('input-jk').value;
+      const kategori = document.getElementById('input-kategori').value;
+      const alamat = document.getElementById('input-alamat').value.trim().toUpperCase();
+      const metode = document.getElementById('input-metode').value || 'Input Manual Baru';
+      const keterangan = document.getElementById('input-keterangan').value.trim();
+
+      const sphp = document.getElementById('chk-sphp').checked ? 1 : 0;
+      const lpg = document.getElementById('chk-lpg').checked ? 1 : 0;
+      const urea = document.getElementById('chk-urea').checked ? Math.max(1, Number(document.getElementById('qty-urea').value || 1)) : 0;
+      const npk = document.getElementById('chk-npk').checked ? Math.max(1, Number(document.getElementById('qty-npk').value || 1)) : 0;
+      const minyak = document.getElementById('chk-minyak').checked ? 1 : 0;
+
+      if (!nik || !nama || !jk || !alamat) {
+        showToast('Mohon lengkapi NIK, Nama, Jenis Kelamin, dan Alamat.', 'error');
+        return;
+      }
+
+      if (sphp + lpg + urea + npk + minyak === 0) {
+        showToast('Pilih minimal 1 barang bersubsidi yang dibeli.', 'warning');
+        return;
+      }
+
+      if (lpg > 0 && kk.length < 16) {
+        showToast('Nomor KK (16 digit) wajib diisi untuk pembelian Gas LPG 3 Kg.', 'warning');
+        document.getElementById('input-kk').focus();
+        return;
+      }
+
+      const summaryParts = [];
+      if (sphp) summaryParts.push(`Beras SPHP (${sphp} Bks)`);
+      if (lpg) summaryParts.push(`Gas LPG 3Kg (${lpg} Tbg)`);
+      if (urea) summaryParts.push(`Pupuk Urea (${urea} Zak)`);
+      if (npk) summaryParts.push(`Pupuk NPK (${npk} Zak)`);
+      if (minyak) summaryParts.push(`Minyak Kita (${minyak} Ltr)`);
+
+      const now = new Date();
+      const visitObj = {
+        id: `TRX-${Date.now()}`,
+        waktu: formatDateTimeIndonesia(now),
+        tanggalIso: now.toISOString().slice(0, 10),
+        timestamp: now.getTime(),
+        nik,
+        kk,
+        nama,
+        jk,
+        alamat,
+        items: { sphp, lpg, urea, npk, minyak },
+        ringkasanBarang: summaryParts.join(', '),
+        kategori,
+        metode,
+        keterangan,
+        synced: false
+      };
+
+      logKunjungan.unshift(visitObj);
+
+      // Simpan/perbarui profil ke Master Anggota
+      const idx = masterAnggota.findIndex(a => a.nik === nik);
+      if (idx >= 0) {
+        masterAnggota[idx] = {
+          ...masterAnggota[idx],
+          kk: kk || masterAnggota[idx].kk || '',
+          nama,
+          jk,
+          alamat,
+          status: kategori
         };
+      } else {
+        masterAnggota.unshift({ nik, kk, nama, jk, alamat, status: kategori });
+      }
 
-        // Mengubah fungsi tombol Spreadsheet untuk memberitahu siswa
-        document.getElementById('btn-view-data').addEventListener('click', () => {
-            const area = document.getElementById('spreadsheet-area');
-            area.classList.remove('hidden');
-            area.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            
-            const tbody = document.getElementById('spreadsheet-body');
-            tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-green-400 font-medium">
-                <i class="fas fa-check-circle text-4xl mb-4 block text-green-500"></i>
-                <p class="text-lg">Data jawabanmu telah berhasil terkirim ke server sekolah.</p>
-                <p class="text-slate-400 text-sm mt-2">Bapak/Ibu Guru dapat melihat langsung rekapan nilaimu di Google Sheets.</p>
-            </td></tr>`;
+      saveLocalData();
+      resetKasirForm();
+      refreshAllUI();
+      showToast(`Transaksi ${nama} berhasil disimpan!`, 'success');
+
+      if (gasWebAppUrl) {
+        pushVisitToGoogleSheets(visitObj);
+      }
+    }
+
+    // =========================================================================
+    // 4. IMPORT & EXPORT EXCEL (SHEETJS)
+    // =========================================================================
+    function downloadExcelTemplate() {
+      const sampleRows = [
+        {
+          NIK: '3217120101850001',
+          No_KK: '3217120101850099',
+          Nama: 'ASEP SUNANDAR',
+          Jenis_Kelamin: 'LAKI-LAKI',
+          Alamat: 'KP. MARIUK RT 01 RW 02 DESA TAMANJAYA GUNUNGHALU',
+          Status: 'Anggota'
+        },
+        {
+          NIK: '3217124506900002',
+          No_KK: '3217124506900088',
+          Nama: 'SITI AMINAH',
+          Jenis_Kelamin: 'PEREMPUAN',
+          Alamat: 'KP. PASIRANGIN RT 03 RW 01 DESA TAMANJAYA GUNUNGHALU',
+          Status: 'Masyarakat Umum'
+        }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sampleRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template_Anggota');
+      XLSX.writeFile(wb, 'Template_Database_KDMP_Tamanjaya.xlsx');
+    }
+
+    async function handleExcelImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      try {
+        const data = await file.arrayBuffer();
+        const workbook = XLSX.read(data, { type: 'array' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+        if (!rows || rows.length === 0) {
+          showToast('File Excel kosong atau format tidak terbaca.', 'warning');
+          return;
+        }
+
+        const existingMap = new Map(masterAnggota.map(a => [a.nik, a]));
+        const importedList = [];
+        let addedCount = 0;
+
+        rows.forEach(row => {
+          const normRow = {};
+          Object.keys(row).forEach(k => {
+            normRow[k.toLowerCase().replace(/[^a-z0-9]/g, '')] = String(row[k] || '').trim();
+          });
+
+          const nik = (normRow.nik || normRow.nonik || normRow.nomornik || '').replace(/\D/g, '');
+          const kk = (normRow.kk || normRow.nokk || normRow.nomorkk || '').replace(/\D/g, '');
+          const nama = (normRow.nama || normRow.namalengkap || normRow.namawarga || '').toUpperCase();
+          const jk = normalizeGender(normRow.jeniskelamin || normRow.jk || normRow.kelamin || 'LAKI-LAKI') || 'LAKI-LAKI';
+          const alamat = (normRow.alamat || normRow.alamatlengkap || normRow.kampung || '').toUpperCase();
+          const rawStatus = normRow.status || normRow.kategori || 'Anggota';
+          const status = rawStatus.toLowerCase().includes('umum') ? 'Masyarakat Umum' : 'Anggota';
+
+          if (!nik && !nama) return;
+          const personObj = { nik, kk, nama, jk, alamat, status };
+          if (nik) {
+            if (!existingMap.has(nik)) addedCount++;
+            existingMap.set(nik, personObj);
+          } else {
+            addedCount++;
+          }
+          importedList.push(personObj);
         });
 
-        document.getElementById('btn-close-data').addEventListener('click', () => {
-            document.getElementById('spreadsheet-area').classList.add('hidden');
-        });
-    </script>
+        masterAnggota = Array.from(existingMap.values());
+        saveLocalData();
+        refreshAllUI();
+        showToast(`Berhasil mengimpor ${importedList.length} baris (${addedCount} data baru).`, 'success');
+
+        if (gasWebAppUrl && importedList.length > 0) {
+          fetch(gasWebAppUrl, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'bulk_import', data: importedList })
+          }).catch(err => console.warn('Gagal bulk import ke Sheets:', err));
+        }
+      } catch (err) {
+        console.error('Error membaca Excel:', err);
+        showToast('Gagal membaca file Excel. Pastikan format .xlsx / .xls / .csv valid.', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function exportDatabaseToExcel() {
+      if (masterAnggota.length === 0) {
+        showToast('Belum ada data anggota untuk diexport.', 'warning');
+        return;
+      }
+      const rows = masterAnggota.map(a => ({
+        NIK: a.nik,
+        No_KK: a.kk || '',
+        Nama_Lengkap: a.nama,
+        Jenis_Kelamin: a.jk,
+        Alamat: a.alamat,
+        Status: a.status || 'Anggota'
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Master_Anggota');
+      XLSX.writeFile(wb, `Database_Anggota_KDMP_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
+    function exportVisitsToExcel() {
+      if (logKunjungan.length === 0) {
+        showToast('Belum ada riwayat transaksi untuk diexport.', 'warning');
+        return;
+      }
+      const rows = logKunjungan.map(v => ({
+        ID_Transaksi: v.id,
+        Waktu: v.waktu,
+        NIK: v.nik,
+        No_KK: v.kk || '',
+        Nama_Lengkap: v.nama,
+        Jenis_Kelamin: v.jk,
+        Alamat: v.alamat,
+        Beras_SPHP_Bks: v.items?.sphp || 0,
+        Gas_LPG_3Kg_Tbg: v.items?.lpg || 0,
+        Pupuk_Urea_Zak: v.items?.urea || 0,
+        Pupuk_NPK_Zak: v.items?.npk || 0,
+        Minyak_Kita_Ltr: v.items?.minyak || 0,
+        Ringkasan_Barang: v.ringkasanBarang || '',
+        Kategori: v.kategori || '',
+        Metode: v.metode || '',
+        Keterangan: v.keterangan || ''
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Belanja_KDMP');
+      XLSX.writeFile(wb, `Laporan_Belanja_KDMP_Tamanjaya_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+  </script>
 </body>
 </html>
